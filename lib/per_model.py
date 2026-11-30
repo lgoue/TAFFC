@@ -75,6 +75,50 @@ def draw_example_sets(df, labels, generators, generator, label, m, n_draws, seed
              for level in LEVELS} for _ in range(n_draws)]
 
 
+def draw_cross_example_sets(df, labels, generators, generator, label, m, n_draws, seed):
+    """Cross-generator draws: the example sets ({level: ids}) of ``generator`` are taken only from the
+    videos of the OTHER models (pooled), M per level; every video of ``generator`` is then evaluated
+    (leave-one-generator-out). Seeded apart from the in-generator draws."""
+    column = labels[label]
+    others = df[df["generator"] != generator]
+    rng = np.random.default_rng([seed, m, generators.index(generator), list(labels).index(label), 1])
+    return [{level: rng.choice(others.loc[others[column] == level, "id"].to_numpy(), m, replace=False)
+             for level in LEVELS} for _ in range(n_draws)]
+
+
+def run_cross_draws(df, labels, generators, m_values, n_draws, seed, classify_draw, cache_dir, cache_tag, dimension):
+    """Like ``run_draws``, with the examples of each model taken from the other models
+    (``draw_cross_example_sets``) and all the videos of the model as targets. M values larger than
+    the smallest level of the pooled other models are skipped. Same columns as ``run_draws``."""
+    import time
+    os.makedirs(cache_dir, exist_ok=True)
+    results = []
+    for generator in generators:
+        part, others = df[df["generator"] == generator], df[df["generator"] != generator]
+        for label in labels:
+            available = others[labels[label]].value_counts().reindex(LEVELS).fillna(0).min()
+            for m in m_values:
+                if m < 1 or m > available:
+                    continue
+                path = os.path.join(cache_dir, f"{dimension}_{generator}_cross_{label}_m{m}_draws{n_draws}_seed{seed}"
+                                               f"_{cache_tag}_{data_hash(df, labels[label])}.csv")
+                start = time.time()
+                if os.path.exists(path):
+                    result = pd.read_csv(path)
+                else:
+                    targets = list(part["id"])
+                    rows = [classify_draw(generator, label, m, draw, chosen, targets).assign(draw=draw)
+                            for draw, chosen in enumerate(draw_cross_example_sets(df, labels, generators, generator,
+                                                                                  label, m, n_draws, seed))]
+                    result = pd.concat(rows, ignore_index=True)[["draw", "id", *DISTANCES]]
+                    result.to_csv(path, index=False)
+                results.append(result.assign(generator=generator, examples=label, M=m))
+                print(f"{generator}, cross-generator, {label} examples, M = {m}: {time.time() - start:.0f} s")
+    draws = pd.concat(results, ignore_index=True)
+    draws["pred"] = np.array(LEVELS)[draws[DISTANCES].to_numpy().argmin(axis=1)]
+    return draws.merge(df[["id", *labels.values()]], on="id")
+
+
 def m_values_to_run(m_values, m_main):
     """M values to compute: the sensitivity grid, plus M_MAIN when it is a number."""
     return sorted(set(m_values) | ({m_main} if isinstance(m_main, int) else set()))
