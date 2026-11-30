@@ -10,6 +10,9 @@ Replacing Human Annotators with LLMs", ACL 2025 (https://github.com/nitaytech/Al
 alt_test_example.ipynb, commit 18428b1), with one addition allowed by its FAQ: a
 Wilcoxon signed-rank test instead of the t-test for annotators with fewer than 30
 instances.
+
+``pooled_advantage`` pools the alt-test's advantage probability over (annotator, instance) pairs, for
+designs where each annotator rated too few instances for the per-annotator test.
 """
 
 import krippendorff
@@ -183,6 +186,79 @@ def alt_test(llm_annotations, humans_annotations, scoring_function="accuracy", e
     details = pd.DataFrame(details)
     details.attrs["dropped instances"] = dropped
     return omega, rho, details
+
+
+#%% Pooled advantage probability (for designs with few instances per annotator)
+
+def pooled_advantage(llm_annotations, humans_annotations, scoring_function="neg_rmse", epsilon=0.1,
+                     n_bootstrap=1000, seed=0, min_humans_per_instance=2, cluster="both", level=0.05):
+    """Advantage probability of the alt-test pooled over (annotator, instance) pairs, for designs where
+    no annotator has enough instances for the per-annotator test (each participant rated a few videos).
+
+    For each instance rated by at least ``min_humans_per_instance`` annotators and each annotator j of
+    that instance, j is left out and both j and the method are scored against the remaining annotators
+    (``accuracy`` or ``neg_rmse``), as in ``alt_test``: W_llm = 1 if the method aligns at least as well,
+    W_human = 1 if j does (ties count for both). Pooled over all pairs:
+
+    * ``rho_llm`` = mean(W_llm), the probability that the method represents the others at least as well
+      as the left-out human; ``rho_human`` = mean(W_human);
+    * ``diff`` = rho_human - rho_llm, and its one-sided upper bound (1 - ``level``); the method is
+      non-inferior to a human annotator (``passes``) if that bound is below ``epsilon``, the alt-test's
+      cost-benefit margin; ``p`` is the bootstrap share of diff >= epsilon.
+
+    Pairs are not independent (same video, same annotator): the CIs come from a bootstrap resampling the
+    instances (``cluster="instance"``) or both the instances and the annotators (``cluster="both"``,
+    pigeonhole bootstrap, more conservative).
+
+    Returns a dict.
+    """
+    scoring = {"accuracy": accuracy, "neg_rmse": neg_rmse}.get(scoring_function, scoring_function)
+    by_instance = {}
+    for h, anns in humans_annotations.items():
+        for i, a in anns.items():
+            by_instance.setdefault(i, {})[h] = a
+    instances = [i for i, anns in by_instance.items()
+                 if len(anns) >= min_humans_per_instance and i in llm_annotations]
+    annotators = sorted({h for i in instances for h in by_instance[i]}, key=str)
+    a_index = {h: k for k, h in enumerate(annotators)}
+
+    pair_instance, pair_annotator, w_llm, w_human = [], [], [], []
+    for k, i in enumerate(instances):
+        anns = by_instance[i]
+        for h, a in anns.items():
+            remaining = [b for g, b in anns.items() if g != h]
+            human_score, llm_score = scoring(a, remaining), scoring(llm_annotations[i], remaining)
+            pair_instance.append(k)
+            pair_annotator.append(a_index[h])
+            w_llm.append(llm_score >= human_score)
+            w_human.append(human_score >= llm_score)
+    out = {"pairs": len(w_llm), "instances": len(instances), "annotators": len(annotators)}
+    if not w_llm:
+        return {**out, "rho_llm": np.nan, "rho_human": np.nan, "diff": np.nan, "passes": None}
+    pair_instance, pair_annotator = np.array(pair_instance), np.array(pair_annotator)
+    w_llm, w_human = np.array(w_llm, float), np.array(w_human, float)
+
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(n_bootstrap):
+        weight = np.bincount(rng.integers(0, len(instances), len(instances)), minlength=len(instances))[pair_instance]
+        if cluster == "both":
+            weight = weight * np.bincount(rng.integers(0, len(annotators), len(annotators)),
+                                          minlength=len(annotators))[pair_annotator]
+        if weight.sum() == 0:
+            continue
+        r_llm, r_human = np.average(w_llm, weights=weight), np.average(w_human, weights=weight)
+        boot.append((r_llm, r_human, r_human - r_llm))
+    boot = np.array(boot)
+    rho_llm, rho_human = w_llm.mean(), w_human.mean()
+    diff = rho_human - rho_llm
+    upper = float(np.percentile(boot[:, 2], 100 * (1 - level)))
+    return {**out,
+            "rho_llm": rho_llm, "rho_llm low": np.percentile(boot[:, 0], 2.5), "rho_llm high": np.percentile(boot[:, 0], 97.5),
+            "rho_human": rho_human, "rho_human low": np.percentile(boot[:, 1], 2.5),
+            "rho_human high": np.percentile(boot[:, 1], 97.5),
+            "diff": diff, "diff upper": upper, "p": float(np.mean(boot[:, 2] >= epsilon)),
+            "passes": bool(upper < epsilon)}
 
 
 #%% Spearman
