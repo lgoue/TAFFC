@@ -53,6 +53,28 @@ def video_predictions(draws, examples, m):
     return out.merge(level.rename("level").reset_index(), on=["id", "generator"])
 
 
+def check_alignment(draws, df, name="", tolerance=0.02):
+    """The draws of a per-model notebook identify videos by their row in its LABELS_FILE ("row<k>"):
+    with another file (other rows, other order), every prediction would silently go to the wrong
+    video. The draws keep the labels of each video, so they are compared with ``df``: the requested
+    (reference) level, else the human label, must match. Raises ValueError when they do not."""
+    columns = [c for c in ["reference"] if c in draws.columns and c in df.columns] or \
+              [c for c in ["level"] if c in draws.columns and c in df.columns]
+    if not columns:
+        print(f"{name}: cannot check that the videos match LABELS_FILE (no label column in the draws)")
+        return
+    saved = draws.drop_duplicates("id").set_index("id")[columns]
+    current = df.set_index("id")[columns].reindex(saved.index)
+    unknown = int(current.isna().any(axis=1).sum())
+    known = current.notna().all(axis=1)
+    mismatch = float((saved[known].astype(str) != current[known].astype(str)).any(axis=1).mean()) if known.any() else 1.0
+    if unknown or mismatch > tolerance:
+        raise ValueError(
+            f"{name}: the draws do not match LABELS_FILE ({unknown} videos unknown, {mismatch:.0%} with another "
+            f"{columns[0]} level). The per-model notebook was run with a different LABELS_FILE (other rows or "
+            "order): use exactly the same file in both notebooks, or rerun the per-model notebook with this one.")
+
+
 #%% Krippendorff's alpha
 
 def ordinal_alpha(matrix):
