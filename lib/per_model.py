@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2_contingency
 
+import carbon
 from evaluation import LEVELS, load_labeled_transcripts, map_clusters
 
 INDEX = {level: k for k, level in enumerate(LEVELS)}
@@ -86,7 +87,8 @@ def draw_cross_example_sets(df, labels, generators, generator, label, m, n_draws
              for level in LEVELS} for _ in range(n_draws)]
 
 
-def run_cross_draws(df, labels, generators, m_values, n_draws, seed, classify_draw, cache_dir, cache_tag, dimension):
+def run_cross_draws(df, labels, generators, m_values, n_draws, seed, classify_draw, cache_dir, cache_tag, dimension,
+                    method=None):
     """Like ``run_draws``, with the examples of each model taken from the other models
     (``draw_cross_example_sets``) and all the videos of the model as targets. M values larger than
     the smallest level of the pooled other models are skipped. Same columns as ``run_draws``."""
@@ -104,14 +106,20 @@ def run_cross_draws(df, labels, generators, m_values, n_draws, seed, classify_dr
                                                f"_{cache_tag}_{data_hash(df, labels[label])}.csv")
                 start = time.time()
                 if os.path.exists(path):
-                    result = pd.read_csv(path)
+                    result, cost = pd.read_csv(path), carbon.load_cost(path)
                 else:
                     targets = list(part["id"])
-                    rows = [classify_draw(generator, label, m, draw, chosen, targets).assign(draw=draw)
-                            for draw, chosen in enumerate(draw_cross_example_sets(df, labels, generators, generator,
-                                                                                  label, m, n_draws, seed))]
-                    result = pd.concat(rows, ignore_index=True)[["draw", "id", *DISTANCES]]
+
+                    def compute():
+                        rows = [classify_draw(generator, label, m, draw, chosen, targets).assign(draw=draw)
+                                for draw, chosen in enumerate(draw_cross_example_sets(df, labels, generators, generator,
+                                                                                      label, m, n_draws, seed))]
+                        return pd.concat(rows, ignore_index=True)[["draw", "id", *DISTANCES]]
+                    result, cost = carbon.measure(compute)
                     result.to_csv(path, index=False)
+                    carbon.save_cost(path, cost)
+                carbon.record(method or os.path.basename(cache_dir), "cross-generator draws", len(result), cost,
+                              generator=generator, examples=label, M=m)
                 results.append(result.assign(generator=generator, examples=label, M=m))
                 print(f"{generator}, cross-generator, {label} examples, M = {m}: {time.time() - start:.0f} s")
     draws = pd.concat(results, ignore_index=True)
@@ -128,7 +136,8 @@ def data_hash(part, column):
     return hashlib.sha1(pd.util.hash_pandas_object(part[["id", "text", column]], index=False).values).hexdigest()[:10]
 
 
-def run_draws(df, labels, generators, max_m, m_values, n_draws, seed, classify_draw, cache_dir, cache_tag, dimension):
+def run_draws(df, labels, generators, max_m, m_values, n_draws, seed, classify_draw, cache_dir, cache_tag, dimension,
+              method=None):
     """Runs every draw of every model, label and M with ``classify_draw``.
 
     classify_draw(generator, label, m, draw, chosen, targets) returns a DataFrame with the
@@ -153,16 +162,21 @@ def run_draws(df, labels, generators, max_m, m_values, n_draws, seed, classify_d
                                                f"_{cache_tag}_{data_hash(part, labels[label])}.csv")
                 start = time.time()
                 if os.path.exists(path):
-                    result = pd.read_csv(path)
+                    result, cost = pd.read_csv(path), carbon.load_cost(path)
                 else:
-                    rows = []
-                    for draw, chosen in enumerate(draw_example_sets(df, labels, generators, generator, label, m,
-                                                                    n_draws, seed)):
-                        used = set(np.concatenate(list(chosen.values())))
-                        targets = [i for i in part["id"] if i not in used]
-                        rows.append(classify_draw(generator, label, m, draw, chosen, targets).assign(draw=draw))
-                    result = pd.concat(rows, ignore_index=True)[["draw", "id", *DISTANCES]]
+                    def compute():
+                        rows = []
+                        for draw, chosen in enumerate(draw_example_sets(df, labels, generators, generator, label, m,
+                                                                        n_draws, seed)):
+                            used = set(np.concatenate(list(chosen.values())))
+                            targets = [i for i in part["id"] if i not in used]
+                            rows.append(classify_draw(generator, label, m, draw, chosen, targets).assign(draw=draw))
+                        return pd.concat(rows, ignore_index=True)[["draw", "id", *DISTANCES]]
+                    result, cost = carbon.measure(compute)
                     result.to_csv(path, index=False)
+                    carbon.save_cost(path, cost)
+                carbon.record(method or os.path.basename(cache_dir), "in-generator draws", len(result), cost,
+                              generator=generator, examples=label, M=m)
                 results.append(result.assign(generator=generator, examples=label, M=m))
                 print(f"{generator}, {label} examples, M = {m}: {time.time() - start:.0f} s")
     draws = pd.concat(results, ignore_index=True)
@@ -170,7 +184,7 @@ def run_draws(df, labels, generators, max_m, m_values, n_draws, seed, classify_d
     return draws.merge(df[["id", *labels.values()]], on="id")
 
 
-def run_unsupervised(df, labels, generators, n_runs, seed, cluster, cache_dir, cache_tag, dimension):
+def run_unsupervised(df, labels, generators, n_runs, seed, cluster, cache_dir, cache_tag, dimension, method=None):
     """Unsupervised setting: the videos of each model are clustered in 3 groups without any label,
     ``n_runs`` times (different initializations), with ``cluster(generator, run, ids)`` returning one
     cluster (0, 1, 2) per id. Each cluster is then mapped to a level with the Hungarian algorithm,
@@ -189,12 +203,15 @@ def run_unsupervised(df, labels, generators, n_runs, seed, cluster, cache_dir, c
                                        f"_{cache_tag}_{texts_hash}.csv")
         start = time.time()
         if os.path.exists(path):
-            result = pd.read_csv(path)
+            result, cost = pd.read_csv(path), carbon.load_cost(path)
         else:
             ids = list(part["id"])
-            result = pd.concat([pd.DataFrame({"draw": run, "id": ids, "cluster": cluster(generator, run, ids)})
-                                for run in range(n_runs)], ignore_index=True)
+            result, cost = carbon.measure(lambda: pd.concat(
+                [pd.DataFrame({"draw": run, "id": ids, "cluster": cluster(generator, run, ids)})
+                 for run in range(n_runs)], ignore_index=True))
             result.to_csv(path, index=False)
+            carbon.save_cost(path, cost)
+        carbon.record(method or os.path.basename(cache_dir), "unsupervised", len(result), cost, generator=generator)
         results.append(result.assign(generator=generator))
         print(f"{generator}, unsupervised: {time.time() - start:.0f} s")
     clusters = pd.concat(results, ignore_index=True).merge(df[["id", *labels.values()]], on="id")
