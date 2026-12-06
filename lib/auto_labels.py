@@ -41,19 +41,36 @@ NAME_TO_LEVEL = {"low": 1, "medium": 2, "med": 2, "high": 3}
 
 #%% Small helpers
 
+LEVEL_KEYS = ("level", "label", "rating", "score", "value", "prediction", "predicted_level", "answer")
+
+
 def to_level(value):
-    """1, 2, 3 from a number or a level name (Low / Medium / High, any case); NaN otherwise."""
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+    """1, 2, 3 from a number, a level name (Low / Medium / High, any case, e.g. "Level 2" or "High."),
+    a one-element list, or an object with a level key ({"level": 2}); NaN otherwise."""
+    if value is None or isinstance(value, bool):
         return np.nan
+    if isinstance(value, dict):
+        key = next((k for k in value if str(k).lower() in LEVEL_KEYS), None)
+        return to_level(value[key]) if key is not None else np.nan
+    if isinstance(value, (list, tuple)):
+        return to_level(value[0]) if len(value) == 1 else np.nan
     if isinstance(value, str):
         text = value.strip().lower()
         if text in NAME_TO_LEVEL:
             return NAME_TO_LEVEL[text]
-        try:
-            value = float(text)
-        except ValueError:
+        words = re.findall(r"low|medium|high|\d+(?:\.\d+)?", text)
+        if len(words) != 1:
             return np.nan
-    value = float(value)
+        word = words[0]
+        if word in NAME_TO_LEVEL:
+            return NAME_TO_LEVEL[word]
+        value = word
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return np.nan
+    if math.isnan(value):
+        return np.nan
     return int(value) if value in (1.0, 2.0, 3.0) else np.nan
 
 
@@ -307,36 +324,63 @@ def format_examples(examples, texts, template, separator, level_names, rng):
                           .replace("{level}", level_names[examples[k][1]]) for k in order)
 
 
+def _local_id(key, expected_ids):
+    """'T3', 't3', 'ID: T3', 3 or '3' -> 'T3' when it is one of the expected ids (else None)."""
+    text = str(key).strip()
+    if text in expected_ids:
+        return text
+    match = re.search(r"(\d+)", text)
+    if match and f"T{int(match.group(1))}" in expected_ids:
+        return f"T{int(match.group(1))}"
+    return None
+
+
 def parse_llm_labels(text, expected_ids):
-    """{local id: level 1-3} from the LLM's answer. Accepted JSON: {"T1": 2, ...},
-    {"labels": [{"id": "T1", "level": 2}, ...]}, or a list of such objects; levels as numbers or
-    names. Code fences are ignored. Raises ValueError when there is no valid JSON."""
+    """{local id: level 1-3} from the LLM's answer, accepting the usual JSON shapes:
+    {"T1": 2, ...}; {"T1": "High"}; {"T1": {"level": 2}}; {"T1": [2]};
+    {"labels" (or any key): [{"id": "T1", "level": 2}, ...]}; [{"id": "T1", "level": 2}, ...];
+    {"levels" (or any key): [2, 3, 1]} or [2, 3, 1] (in the order of the ids). Ids may be written T1,
+    1 or "ID: T1". Code fences and <think> blocks are ignored. Raises ValueError when no label can
+    be read."""
     if text is None:
         raise ValueError("empty answer")
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r"```(?:json)?", "", text).strip()
-    start = min([i for i in (text.find("{"), text.find("[")) if i >= 0], default=-1)
-    if start < 0:
+    starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
+    if not starts:
         raise ValueError("no JSON in the answer")
-    data, _ = json.JSONDecoder().raw_decode(text[start:])
-    if isinstance(data, dict) and isinstance(data.get("labels"), list):
-        data = data["labels"]
-    out = {}
-    if isinstance(data, dict):
-        for key, value in data.items():
-            if isinstance(value, dict):
-                value = value.get("level", value.get("label"))
-            out[str(key).strip()] = to_level(value)
-    elif isinstance(data, list):
-        for k, item in enumerate(data):
-            if isinstance(item, dict):
-                key = item.get("id", item.get("transcript_id", expected_ids[k] if k < len(expected_ids) else None))
-                out[str(key).strip()] = to_level(item.get("level", item.get("label")))
-            elif k < len(expected_ids):
-                out[expected_ids[k]] = to_level(item)
+    data, _ = json.JSONDecoder().raw_decode(text[min(starts):])
+
+    def from_list(items):
+        out = {}
+        for k, item in enumerate(items):
+            if isinstance(item, dict) and len(item) == 1 and _local_id(next(iter(item)), expected_ids):
+                (key, value), = item.items()                  # [{"T1": 2}, {"T2": 3}]
+                local, level = _local_id(key, expected_ids), to_level(value)
+            elif isinstance(item, dict):
+                id_key = next((key for key in item if str(key).lower() in ("id", "transcript_id", "transcript", "t")), None)
+                local = _local_id(item[id_key], expected_ids) if id_key is not None else (
+                    expected_ids[k] if k < len(expected_ids) else None)
+                level = to_level(item)
+            else:
+                local, level = (expected_ids[k] if k < len(expected_ids) else None), to_level(item)
+            if local is not None:
+                out[local] = level
+        return out
+
+    if isinstance(data, list):
+        out = from_list(data)
+    elif isinstance(data, dict):
+        direct = {_local_id(k, expected_ids): v for k, v in data.items()}
+        direct = {k: to_level(v) for k, v in direct.items() if k is not None}
+        lists = [v for v in data.values() if isinstance(v, list) and len(v) > 1]
+        out = direct if direct else (from_list(lists[0]) if lists else {})
     else:
         raise ValueError("unexpected JSON")
-    return {k: v for k, v in out.items() if k in expected_ids}
+    out = {k: v for k, v in out.items() if k in expected_ids and not pd.isna(v)}
+    if not out:
+        raise ValueError("no level found in the JSON")
+    return out
 
 
 class LLMJudge:
@@ -430,7 +474,7 @@ class LLMJudge:
                     parsed = parse_llm_labels(record.get("response"), expected)
                     labels.update({k: v for k, v in parsed.items() if not pd.isna(v)})
                     record["parse_error"] = None
-                except (ValueError, json.JSONDecodeError) as error:
+                except Exception as error:   # any unexpected answer: counted as a parse failure, retried
                     record["parse_error"] = str(error)
                 record["missing"] = [e for e in expected if e not in labels]
                 records.append((record, reused))
