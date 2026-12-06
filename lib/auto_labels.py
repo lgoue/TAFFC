@@ -68,6 +68,11 @@ def likert_to_3(mean_likert, low=1, high=7):
     return round_half_up(1 + 2 * (mean_likert - low) / (high - low))
 
 
+def to_native(value):
+    """numpy scalars (e.g. int64 transcript ids) as plain Python values, for JSON."""
+    return value.item() if isinstance(value, np.generic) else value
+
+
 def short_hash(*parts):
     return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
@@ -395,7 +400,7 @@ class LLMJudge:
     def _save(self, record):
         self.saved[record["key"]] = record
         with open(self.raw_file, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            f.write(json.dumps(record, ensure_ascii=False, default=to_native) + "\n")
 
     def label(self, targets, texts, examples, seed, context):
         """Labels ``targets`` (transcript ids) in shuffled batches of ``batch_size``. ``examples``:
@@ -420,7 +425,7 @@ class LLMJudge:
                 # prompt would give the very same answer)
                 record, reused = self._request(prompt + (self.retry_suffix if attempt else ""), attempt,
                                                {**context, "batch": b_index,
-                                                                 "transcript_ids": [t for _, t in batch]})
+                                                                 "transcript_ids": [to_native(t) for _, t in batch]})
                 try:
                     parsed = parse_llm_labels(record.get("response"), expected)
                     labels.update({k: v for k, v in parsed.items() if not pd.isna(v)})
