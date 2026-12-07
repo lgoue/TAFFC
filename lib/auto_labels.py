@@ -90,6 +90,17 @@ def to_native(value):
     return value.item() if isinstance(value, np.generic) else value
 
 
+def spearman_or_nan(x, y):
+    """Spearman correlation ignoring NaN; NaN when fewer than 3 values or a constant variable."""
+    from scipy.stats import spearmanr
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    keep = ~(np.isnan(x) | np.isnan(y))
+    x, y = x[keep], y[keep]
+    if len(x) < 3 or np.ptp(x) == 0 or np.ptp(y) == 0:
+        return np.nan
+    return float(spearmanr(x, y)[0])
+
+
 def short_hash(*parts):
     return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
@@ -335,52 +346,79 @@ def _local_id(key, expected_ids):
     return None
 
 
-def parse_llm_labels(text, expected_ids):
-    """{local id: level 1-3} from the LLM's answer, accepting the usual JSON shapes:
-    {"T1": 2, ...}; {"T1": "High"}; {"T1": {"level": 2}}; {"T1": [2]};
-    {"labels" (or any key): [{"id": "T1", "level": 2}, ...]}; [{"id": "T1", "level": 2}, ...];
-    {"levels" (or any key): [2, 3, 1]} or [2, 3, 1] (in the order of the ids). Ids may be written T1,
-    1 or "ID: T1". Code fences and <think> blocks are ignored. Raises ValueError when no label can
-    be read."""
-    if text is None:
-        raise ValueError("empty answer")
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
-    text = re.sub(r"```(?:json)?", "", text).strip()
-    starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
-    if not starts:
-        raise ValueError("no JSON in the answer")
-    data, _ = json.JSONDecoder().raw_decode(text[min(starts):])
+def _json_candidates(text):
+    """Every JSON object or array that can be decoded from a position of ``text``, in order."""
+    decoder, out, position = json.JSONDecoder(), [], 0
+    while True:
+        starts = [i for i in (text.find("{", position), text.find("[", position)) if i >= 0]
+        if not starts:
+            return out
+        start = min(starts)
+        try:
+            data, length = decoder.raw_decode(text[start:])
+            out.append(data)
+            position = start + max(length, 1)
+        except ValueError:
+            position = start + 1
 
+
+def _labels_from_json(data, expected_ids, allow_order):
     def from_list(items):
         out = {}
         for k, item in enumerate(items):
             if isinstance(item, dict) and len(item) == 1 and _local_id(next(iter(item)), expected_ids):
                 (key, value), = item.items()                  # [{"T1": 2}, {"T2": 3}]
-                local, level = _local_id(key, expected_ids), to_level(value)
+                out[_local_id(key, expected_ids)] = to_level(value)
             elif isinstance(item, dict):
                 id_key = next((key for key in item if str(key).lower() in ("id", "transcript_id", "transcript", "t")), None)
-                local = _local_id(item[id_key], expected_ids) if id_key is not None else (
-                    expected_ids[k] if k < len(expected_ids) else None)
-                level = to_level(item)
-            else:
-                local, level = (expected_ids[k] if k < len(expected_ids) else None), to_level(item)
-            if local is not None:
-                out[local] = level
+                if id_key is not None:
+                    local = _local_id(item[id_key], expected_ids)
+                elif allow_order and k < len(expected_ids):
+                    local = expected_ids[k]
+                else:
+                    local = None                                # no id: the order is never used by default
+                if local is not None:
+                    out[local] = to_level(item)
+            elif allow_order and k < len(expected_ids):
+                out[expected_ids[k]] = to_level(item)
         return out
 
     if isinstance(data, list):
-        out = from_list(data)
-    elif isinstance(data, dict):
+        return from_list(data)
+    if isinstance(data, dict):
         direct = {_local_id(k, expected_ids): v for k, v in data.items()}
         direct = {k: to_level(v) for k, v in direct.items() if k is not None}
-        lists = [v for v in data.values() if isinstance(v, list) and len(v) > 1]
-        out = direct if direct else (from_list(lists[0]) if lists else {})
-    else:
-        raise ValueError("unexpected JSON")
-    out = {k: v for k, v in out.items() if k in expected_ids and not pd.isna(v)}
-    if not out:
-        raise ValueError("no level found in the JSON")
-    return out
+        if direct:
+            return direct
+        lists = [v for v in data.values() if isinstance(v, list) and len(v) > 0]
+        return from_list(lists[0]) if lists else {}
+    return {}
+
+
+def parse_llm_labels(text, expected_ids, allow_order=False):
+    """{local id: level 1-3} from the LLM's answer. Every JSON object / array of the answer is read
+    (an answer may first repeat the format of the prompt) and the one giving a level to the most
+    expected ids is kept (the last one on ties). Accepted shapes: {"T1": 2}; {"T1": "High"};
+    {"T1": {"level": 2}}; {"T1": [2]}; {"<any key>": [{"id": "T1", "level": 2}, ...]};
+    [{"id": "T1", "level": 2}, ...]; [{"T1": 2}, ...]. Ids may be written T1, 1 or "ID: T1".
+    Labels given without an id (e.g. [2, 3, 1]) are matched by ORDER only with ``allow_order=True``.
+    Raises ValueError when no level can be read."""
+    if text is None:
+        raise ValueError("empty answer")
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"```(?:json)?", "", text).strip()
+    candidates = _json_candidates(text)
+    if not candidates:
+        raise ValueError("no JSON in the answer")
+    best = {}
+    for data in candidates:
+        labels = {k: v for k, v in _labels_from_json(data, expected_ids, allow_order).items()
+                  if k in expected_ids and not pd.isna(v)}
+        if len(labels) >= len(best) and labels:
+            best = labels
+    if not best:
+        raise ValueError("no level with an expected id in the JSON")
+    return best
 
 
 class LLMJudge:
@@ -405,6 +443,10 @@ class LLMJudge:
         self.example_template, self.example_separator = example_template, example_separator
         self.transcript_template, self.no_examples_text = transcript_template, no_examples_text
         self.level_names, self.max_tokens, self.retry_suffix = level_names, max_tokens, retry_suffix
+        if "{transcripts}" not in prompt_template:
+            raise ValueError("the prompt template has no {transcripts} placeholder: the transcripts would never be sent "
+                             f"(placeholders found: {sorted(set(re.findall(r'{[a-z_]+}', prompt_template)))})")
+        self.has_examples_placeholder = "{examples}" in prompt_template
         self.saved = {}
         if os.path.exists(raw_file):
             with open(raw_file, encoding="utf-8") as f:
@@ -446,10 +488,14 @@ class LLMJudge:
         with open(self.raw_file, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False, default=to_native) + "\n")
 
-    def label(self, targets, texts, examples, seed, context):
+    def label(self, targets, texts, examples, seed, context, debug_batches=0):
         """Labels ``targets`` (transcript ids) in shuffled batches of ``batch_size``. ``examples``:
         list of (transcript_id, level), or None for zero-shot. Returns (labels {transcript_id:
-        level or NaN}, stats: requests, answers reused, parse failures, tokens)."""
+        level or NaN}, stats: requests, answers reused, parse failures, tokens). With ``debug_batches``,
+        stats["debug"] holds, for the first batches, the prompt, the ids sent, the raw answers and the
+        labels read."""
+        if examples is not None and not self.has_examples_placeholder:
+            raise ValueError("examples are given but the prompt template has no {examples} placeholder")
         rng = np.random.default_rng(seed)
         examples_text = (self.no_examples_text if examples is None else
                          format_examples(examples, texts, self.example_template, self.example_separator,
@@ -480,12 +526,18 @@ class LLMJudge:
                 records.append((record, reused))
                 if not record["missing"]:
                     break
-            return batch, labels, records
+            debug = None
+            if b_index < debug_batches:
+                debug = {"batch": b_index, "prompt": prompt, "sent": batch,
+                         "answers": [(r.get("attempt"), r.get("response"), r.get("parse_error"), r.get("error")) for r, _ in records],
+                         "labels": dict(labels)}
+            return batch, labels, records, debug
 
         with ThreadPoolExecutor(self.max_workers) as pool:
             results = list(pool.map(run, range(len(batches))))
         out = {}
-        for batch, labels, records in results:
+        stats["debug"] = [r[3] for r in results if r[3] is not None]
+        for batch, labels, records, _ in results:
             for record, reused in records:
                 stats["reused" if reused else "requests"] += 1
                 stats["tokens_in"] += record.get("tokens_in") or 0
@@ -500,6 +552,29 @@ class LLMJudge:
                 out[tid] = labels.get(local, np.nan)
                 stats["missing_labels"] += local not in labels
         return out, stats
+
+
+def print_debug(debug, texts, describe=None, prompt_chars=(1200, 600), text_chars=90):
+    """Prints the debug records of ``LLMJudge.label``: the prompt (beginning and end), each transcript
+    sent (local id, transcript_id, ``describe(transcript_id)``, start of its text and whether that text
+    is in the prompt), the raw answers and the labels read for each transcript."""
+    for d in debug:
+        prompt = d["prompt"]
+        head, tail = prompt_chars
+        print(f"\n===== batch {d['batch']}: prompt of {len(prompt)} characters")
+        print(prompt if len(prompt) <= head + tail else prompt[:head] + "\n[...]\n" + prompt[-tail:])
+        print("----- transcripts sent")
+        for local, tid in d["sent"]:
+            text = " ".join(str(texts.get(tid, "")).split())
+            in_prompt = text[:200] in " ".join(prompt.split())
+            extra = f" | {describe(tid)}" if describe else ""
+            print(f"  {local} -> transcript {tid}{extra} | text in prompt: {in_prompt} | {text[:text_chars]}")
+        for attempt, response, parse_error, error in d["answers"]:
+            print(f"----- answer (attempt {attempt})" + (f" PARSE ERROR: {parse_error}" if parse_error else "")
+                  + (f" REQUEST ERROR: {error}" if error else ""))
+            print(str(response)[:1500])
+        print("----- labels read: " + ", ".join(f"{local} (transcript {tid}): {d['labels'].get(local, 'NaN')}"
+                                               for local, tid in d["sent"]))
 
 
 #%% Checks
