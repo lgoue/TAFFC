@@ -3,7 +3,8 @@
 Automatic labels of the perceptual-study transcripts (paper "Graphs as a Judge", section VI.A).
 
 Twelve evaluators label every transcript Low = 1, Medium = 2 or High = 3: four methods (FGW,
-FGW0 = FGW with alpha = 0, Emb = sentence embedding, LLM) times three settings:
+FGW0 = FGW with alpha = 0, Emb = sentence embedding, LLM) times three settings, plus the RF
+baseline (random forest on the number of occurrences of each cue; settings I and P only):
 
 * I (instructed): 10 examples per level, labeled with the level asked of the generator;
 * P (perceived): 10 examples per level, labeled with the level perceived by the participants;
@@ -323,6 +324,32 @@ def hungarian_mapping(clusters, perceived, reliable):
         counts[int(clusters[t]), int(perceived[t]) - 1] += 1
     rows, cols = linear_sum_assignment(-counts)
     return {int(r): int(c) + 1 for r, c in zip(rows, cols)}, int(counts[rows, cols].sum()), len(keep)
+
+
+#%% Random forest on cue counts
+
+CUE_PATTERN = re.compile(r"\{([fgt]):\s*([^}]*)\}|\[([^\]]*)\]")   # the cues of graph_multimodalsentence
+
+
+def cue_counts(text, modalities=("f", "g", "t", "i")):
+    """{cue: number of occurrences in the transcript}. Cues: facial expressions {f: ...}, gestures {g: ...},
+    linguistic markers {t: A, B} (each marker of a tag counted apart) and prosody [ ... ] (modality i), as in
+    the graphs of FGW. A cue is named "<modality>:<value>", lower case, spaces normalized (e.g. "g:pointing forward",
+    "t:hedges", "i:short pause")."""
+    counts = {}
+    for modality, value, prosody in CUE_PATTERN.findall(text):
+        if prosody:
+            modality, values = "i", [re.sub(r"\{[^}]*\}", " ", prosody)]
+        else:
+            values = value.split(",") if modality == "t" else [value]
+        if modality not in modalities:
+            continue
+        for v in values:
+            v = re.sub(r"\s+", " ", v).strip().lower()
+            if v:
+                key = f"{modality}:{v}"
+                counts[key] = counts.get(key, 0) + 1
+    return counts
 
 
 #%% LLM judge
