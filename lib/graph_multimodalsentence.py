@@ -14,7 +14,8 @@ is turned into a graph G = (V, E, l_f, l_s) where
   (feature space, l_f);
 * the structure matrix C(i, j) is the number of words separating the two cues,
   0 when they overlap in time, divided by STRUCTURE_SCALE so that it lies in
-  [0, 1] like the feature cost (structure space, l_s).
+  [0, 1] like the feature cost (structure space, l_s); variant "temporal_exp":
+  C(i, j) = 1 - exp(-gap / EXP_TAU), also in [0, 1].
 
 Every graph also has a "start" node, the last one, placed at word 0. Its row of
 C holds the position of each cue in the sentence, so that the structure cost
@@ -76,6 +77,10 @@ WORDS_PER_SECOND = 2.7
 # with WORDS_PER_SECOND = 2.7). The structure matrix is divided by it so that it
 # lies in [0, 1], like the feature cost, which is normalized by its maximum.
 STRUCTURE_SCALE = 50
+
+# Exponential structure (distance_matrix(method="temporal_exp")): C = 1 - exp(-gap / EXP_TAU), gap in words.
+# It saturates: cues a few words apart are told apart finely, distant cues all cost about 1.
+EXP_TAU = 5
 
 # Description of the start node, embedded like the cue descriptions.
 START_DESCRIPTION = "Start of the sentence"
@@ -373,23 +378,26 @@ class Graph():
 
         Parameters
         ----------
-        method : 'temporal' or 'shortest_path'
+        method : 'temporal', 'temporal_exp' or 'shortest_path'
             - temporal: C(i, j) = number of words separating cues i and j
               (0 if they overlap), divided by STRUCTURE_SCALE. Requires a
               graph built from a sentence.
+            - temporal_exp: C(i, j) = 1 - exp(-gap / EXP_TAU), same gap.
             - shortest_path: weighted shortest path along the edges ('weight'
               attribute), for graphs built from an adjacency matrix (not for
               sentence graphs). 'shortest_path_weight' is accepted as an alias.
         force_recompute : bool
             If False, the stored matrix is returned when it exists.
         """
-        if self.C is not None and not force_recompute:
+        # a barycenter keeps its own C; a sentence graph recomputes C when another method is asked
+        if self.C is not None and not force_recompute and self.name_struct_dist in (method, "barycenter"):
             return self.C
 
-        if method == "temporal":
+        if method in ("temporal", "temporal_exp"):
             if self.sentence is None:
                 raise ValueError("The temporal structure requires a graph built from a sentence.")
-            C = self.gap_matrix() / STRUCTURE_SCALE
+            gaps = self.gap_matrix()
+            C = gaps / STRUCTURE_SCALE if method == "temporal" else 1 - np.exp(-gaps / EXP_TAU)
         elif method in ("shortest_path", "shortest_path_weight"):
             if self.sentence is not None:
                 raise ValueError("Sentence graphs use method='temporal'.")
@@ -457,7 +465,7 @@ def barycenter_size(graphs):
     return int(np.floor(np.median([len(g.nodes()) for g in graphs]) + 0.5))
 
 
-def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False):
+def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False, structure="temporal"):
     """FGW barycenter of a group of sentence graphs, with uniform weights.
 
     Parameters
@@ -468,6 +476,8 @@ def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False):
         Trade-off parameter of FGW.
     N : int, optional
         Number of nodes of the barycenter. Default: median number of nodes of the graphs.
+    structure : str
+        Structure matrix of the graphs (``distance_matrix`` method): 'temporal' or 'temporal_exp'.
 
     Returns
     -------
@@ -482,7 +492,7 @@ def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False):
     features, C, _ = fgw_barycenters(
         N,
         Ys=[g.all_matrix_attr() for g in graphs],
-        Cs=[g.distance_matrix() for g in graphs],
+        Cs=[g.distance_matrix(method=structure) for g in graphs],
         ps=[np.ones(len(g.nodes())) / len(g.nodes()) for g in graphs],
         lambdas=np.ones(len(graphs)) / len(graphs),
         alpha=alpha,

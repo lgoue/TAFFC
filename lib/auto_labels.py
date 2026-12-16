@@ -248,7 +248,7 @@ def cached_block(path, compute, log, method, setting, phase, n_items_of, dimensi
 
 #%% FGW: barycenters, distances, k-means
 
-def fgw_barycenters_of_draw(graphs, examples, alpha, max_iter, seed):
+def fgw_barycenters_of_draw(graphs, examples, alpha, max_iter, seed, structure="temporal"):
     """{level: barycenter Graph} of one draw: one FGW barycenter per level from its examples
     (``compute_barycenter``: number of nodes = median of the examples, the same alpha as the
     classification). The random initialization is seeded with (seed, level)."""
@@ -256,7 +256,7 @@ def fgw_barycenters_of_draw(graphs, examples, alpha, max_iter, seed):
     out = {}
     for level, ids in examples.items():
         np.random.seed([seed, level])
-        out[level] = compute_barycenter([graphs[i] for i in ids], alpha=alpha, max_iter=max_iter)
+        out[level] = compute_barycenter([graphs[i] for i in ids], alpha=alpha, max_iter=max_iter, structure=structure)
     return out
 
 
@@ -266,13 +266,18 @@ def barycenter_record(graph):
     return {"X": X, "C": np.asarray(graph.C), "weights": np.ones(len(X)) / len(X)}
 
 
-def fgw_distances(graphs, targets, centers, alpha, n_jobs=1):
+def fgw_distances(graphs, targets, centers, alpha, n_jobs=1, structure="temporal"):
     """DataFrame (transcript_id, d_<level>) of the FGW distances of ``targets`` to ``centers``
-    ({level or cluster: Graph})."""
+    ({level or cluster: Graph}). ``structure``: 'temporal' (C = gap / STRUCTURE_SCALE) or 'temporal_exp'
+    (C = 1 - exp(-gap / EXP_TAU)); the structure matrices are computed here, before any parallel worker
+    (a worker would see the default EXP_TAU of the module)."""
     from ot_distances import Fused_Gromov_Wasserstein_distance
 
+    for g in [graphs[t] for t in targets] + list(centers.values()):
+        g.distance_matrix(method=structure)
+
     def one(tid):
-        fgw = Fused_Gromov_Wasserstein_distance(alpha=alpha, features_metric="sqeuclidean", method="temporal")
+        fgw = Fused_Gromov_Wasserstein_distance(alpha=alpha, features_metric="sqeuclidean", method=structure)
         return {"transcript_id": tid, **{f"d_{k}": fgw.graph_d(graphs[tid], c) for k, c in centers.items()}}
 
     if n_jobs == 1:
@@ -283,7 +288,7 @@ def fgw_distances(graphs, targets, centers, alpha, n_jobs=1):
     return pd.DataFrame(rows)
 
 
-def fgw_kmeans(graphs, ids, alpha, n_init, max_iter, barycenter_max_iter, seed, n_jobs=1):
+def fgw_kmeans(graphs, ids, alpha, n_init, max_iter, barycenter_max_iter, seed, n_jobs=1, structure="temporal"):
     """FGW k-means (K = 3): centroids are FGW barycenters of their members; each of the ``n_init``
     initializations starts from 3 transcripts drawn at random; the one with the lowest inertia
     (sum of the FGW distances to the centroid) is kept. Returns (centroids {0, 1, 2: Graph},
@@ -295,7 +300,7 @@ def fgw_kmeans(graphs, ids, alpha, n_init, max_iter, barycenter_max_iter, seed, 
         centers = {c: graphs[t] for c, t in enumerate(rng.choice(ids, 3, replace=False))}
         assignment = None
         for iteration in range(max_iter):
-            d = fgw_distances(graphs, ids, centers, alpha, n_jobs).set_index("transcript_id")
+            d = fgw_distances(graphs, ids, centers, alpha, n_jobs, structure).set_index("transcript_id")
             new = d.to_numpy().argmin(axis=1)
             if assignment is not None and np.array_equal(new, assignment):
                 break
@@ -306,8 +311,8 @@ def fgw_kmeans(graphs, ids, alpha, n_init, max_iter, barycenter_max_iter, seed, 
                     members = [ids[int(d.to_numpy().min(axis=1).argmax())]]
                 np.random.seed([seed, init, iteration, c])
                 centers[c] = compute_barycenter([graphs[t] for t in members], alpha=alpha,
-                                                max_iter=barycenter_max_iter)
-        d = fgw_distances(graphs, ids, centers, alpha, n_jobs).set_index("transcript_id")
+                                                max_iter=barycenter_max_iter, structure=structure)
+        d = fgw_distances(graphs, ids, centers, alpha, n_jobs, structure).set_index("transcript_id")
         inertia = float(d.to_numpy().min(axis=1).sum())
         if inertia < best[1]:
             best = (centers, inertia, iteration + 1)
