@@ -202,3 +202,28 @@ def compare_drops(scores, pairs, score="rho", quantiles=(0.025, 0.975)):
                          "high": diff.quantile(quantiles[1]), "P(difference <= 0)": float((diff <= 0).mean()),
                          "draws": len(diff)})
     return pd.DataFrame(rows)
+
+
+def compare_methods(scores, a, b, score="rho", quantiles=(0.025, 0.975)):
+    """Method ``a`` (e.g. FGW) against method ``b`` (e.g. RF), draw by draw, on the same test transcripts
+    and the same examples: their score on the split (unseen cues) and on the standard draw, the advantage
+    a - b on each, and the gain = advantage on the split - advantage on the standard draw (= drop of b -
+    drop of a): positive when a's advantage grows when the cues are new."""
+    rows = []
+    for (protocol, dimension), part in scores.groupby(["protocol", "dimension"]):
+        w = part.pivot_table(index="draw", columns="method", values=[f"{score} split", f"{score} standard"])
+        if (f"{score} split", a) not in w or (f"{score} split", b) not in w:
+            continue
+        split = (w[(f"{score} split", a)] - w[(f"{score} split", b)]).dropna()
+        standard = (w[(f"{score} standard", a)] - w[(f"{score} standard", b)]).dropna()
+        gain = (split - standard).dropna()
+        ci = lambda v: (v.quantile(quantiles[0]), v.quantile(quantiles[1])) if len(v) else (np.nan, np.nan)
+        rows.append({"protocol": protocol, "dimension": dimension, "score": score, "draws": len(split),
+                     f"{a} split": w[(f"{score} split", a)].mean(), f"{b} split": w[(f"{score} split", b)].mean(),
+                     f"{a} - {b} split": split.mean(), "split low": ci(split)[0], "split high": ci(split)[1],
+                     f"P({a} <= {b}) split": float((split <= 0).mean()),
+                     f"{a} standard": w[(f"{score} standard", a)].mean(), f"{b} standard": w[(f"{score} standard", b)].mean(),
+                     f"{a} - {b} standard": standard.mean(), "standard low": ci(standard)[0], "standard high": ci(standard)[1],
+                     "gain": gain.mean(), "gain low": ci(gain)[0], "gain high": ci(gain)[1],
+                     "P(gain <= 0)": float((gain <= 0).mean())})
+    return pd.DataFrame(rows)
