@@ -144,8 +144,13 @@ class Fused_Gromov_Wasserstein_distance():
         C1=graph1.distance_matrix(method=self.method)
         C2=graph2.distance_matrix(method=self.method)
         end2=time.time()
-        t1masses = np.ones(len(nodes1))/len(nodes1)
-        t2masses = np.ones(len(nodes2))/len(nodes2)
+        # node_masses: uniform, or cue durations with a "+dur" structure (graph_multimodalsentence)
+        if hasattr(graph1,'node_masses') and hasattr(graph2,'node_masses'):
+            t1masses = graph1.node_masses(self.method)
+            t2masses = graph2.node_masses(self.method)
+        else:
+            t1masses = np.ones(len(nodes1))/len(nodes1)
+            t2masses = np.ones(len(nodes2))/len(nodes2)
         try :
             x1=self.reshaper(graph1.all_matrix_attr())
             x2=self.reshaper(graph2.all_matrix_attr())

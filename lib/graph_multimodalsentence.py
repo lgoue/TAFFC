@@ -82,6 +82,28 @@ STRUCTURE_SCALE = 50
 # It saturates: cues a few words apart are told apart finely, distant cues all cost about 1.
 EXP_TAU = 5
 
+# Relative structures ("temporal_rel", "temporal_relexp"): the gap is divided by the number of words of
+# the sentence, so that it is a share of the sentence; "temporal_relexp": C = 1 - exp(-share / REL_TAU).
+REL_TAU = 0.25
+
+# Variants of the structure, written in the method string of distance_matrix:
+# * base: "temporal" (gap / STRUCTURE_SCALE), "temporal_exp" (1 - exp(-gap / EXP_TAU)),
+#   "temporal_rel" (gap / n_words), "temporal_relexp" (1 - exp(-gap / n_words / REL_TAU));
+# * "_signed" after the base (e.g. "temporal_exp_signed"): C(i, j) is multiplied by +1 when cue j
+#   starts after cue i and by -1 otherwise, so that C keeps the order of the cues (C is antisymmetric:
+#   with the square loss, sum L(C1_ik, C2_jl) T_ij T_kl is unchanged when (i, j) and (k, l) are swapped,
+#   so the gradient of the solver, written for symmetric matrices, stays exact);
+# * "+dur" at the end: the masses of the nodes are proportional to the duration of the cues (at least
+#   one word; the start node weighs one word) instead of being uniform (see node_masses).
+STRUCTURE_BASES = ("temporal", "temporal_exp", "temporal_rel", "temporal_relexp")
+
+
+def parse_structure(method):
+    """(base, signed, duration masses) of a structure string (see STRUCTURE_BASES)."""
+    base, dur = (method[:-4], True) if method.endswith("+dur") else (method, False)
+    base, signed = (base[:-7], True) if base.endswith("_signed") else (base, False)
+    return base, signed, dur
+
 # Description of the start node, embedded like the cue descriptions.
 START_DESCRIPTION = "Start of the sentence"
 
@@ -378,11 +400,13 @@ class Graph():
 
         Parameters
         ----------
-        method : 'temporal', 'temporal_exp' or 'shortest_path'
+        method : a temporal structure or 'shortest_path'
             - temporal: C(i, j) = number of words separating cues i and j
               (0 if they overlap), divided by STRUCTURE_SCALE. Requires a
               graph built from a sentence.
             - temporal_exp: C(i, j) = 1 - exp(-gap / EXP_TAU), same gap.
+            - temporal_rel, temporal_relexp, "_signed" and "+dur" variants:
+              see STRUCTURE_BASES and parse_structure.
             - shortest_path: weighted shortest path along the edges ('weight'
               attribute), for graphs built from an adjacency matrix (not for
               sentence graphs). 'shortest_path_weight' is accepted as an alias.
@@ -393,11 +417,24 @@ class Graph():
         if self.C is not None and not force_recompute and self.name_struct_dist in (method, "barycenter"):
             return self.C
 
-        if method in ("temporal", "temporal_exp"):
+        base, signed, _ = parse_structure(method)
+        if base in STRUCTURE_BASES:
             if self.sentence is None:
                 raise ValueError("The temporal structure requires a graph built from a sentence.")
             gaps = self.gap_matrix()
-            C = gaps / STRUCTURE_SCALE if method == "temporal" else 1 - np.exp(-gaps / EXP_TAU)
+            if base in ("temporal_rel", "temporal_relexp"):
+                gaps = gaps / max(self.n_words, 1)
+            if base == "temporal":
+                C = gaps / STRUCTURE_SCALE
+            elif base == "temporal_rel":
+                C = gaps
+            elif base == "temporal_exp":
+                C = 1 - np.exp(-gaps / EXP_TAU)
+            else:
+                C = 1 - np.exp(-gaps / REL_TAU)
+            if signed:
+                onsets = np.array([cue.onset for cue in self.node_cues()], dtype=float)
+                C = C * np.sign(onsets[None, :] - onsets[:, None])
         elif method in ("shortest_path", "shortest_path_weight"):
             if self.sentence is not None:
                 raise ValueError("Sentence graphs use method='temporal'.")
@@ -412,6 +449,16 @@ class Graph():
         self.C = C
         self.name_struct_dist = method
         return self.C
+
+    def node_masses(self, method="temporal"):
+        """Masses of the nodes for FGW: uniform, or, with a "+dur" structure and a sentence graph,
+        proportional to max(duration of the cue, 1 word) (the start node weighs 1 word)."""
+        n = len(self.nodes())
+        if not parse_structure(method)[2] or self.sentence is None:
+            return np.ones(n) / n
+        masses = np.array([max(cue.duration, 1) for cue in self.node_cues()], dtype=float)
+        masses[-1] = 1.0
+        return masses / masses.sum()
 
     #%% Animation
 
@@ -477,7 +524,8 @@ def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False, struc
     N : int, optional
         Number of nodes of the barycenter. Default: median number of nodes of the graphs.
     structure : str
-        Structure matrix of the graphs (``distance_matrix`` method): 'temporal' or 'temporal_exp'.
+        Structure of the graphs (``distance_matrix`` method, see STRUCTURE_BASES); with "+dur",
+        the masses of the graphs are their cue durations (``node_masses``).
 
     Returns
     -------
@@ -493,7 +541,7 @@ def compute_barycenter(graphs, alpha, N=None, max_iter=100, verbose=False, struc
         N,
         Ys=[g.all_matrix_attr() for g in graphs],
         Cs=[g.distance_matrix(method=structure) for g in graphs],
-        ps=[np.ones(len(g.nodes())) / len(g.nodes()) for g in graphs],
+        ps=[g.node_masses(structure) for g in graphs],
         lambdas=np.ones(len(graphs)) / len(graphs),
         alpha=alpha,
         max_iter=max_iter,

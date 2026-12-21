@@ -268,9 +268,10 @@ def barycenter_record(graph):
 
 def fgw_distances(graphs, targets, centers, alpha, n_jobs=1, structure="temporal"):
     """DataFrame (transcript_id, d_<level>) of the FGW distances of ``targets`` to ``centers``
-    ({level or cluster: Graph}). ``structure``: 'temporal' (C = gap / STRUCTURE_SCALE) or 'temporal_exp'
-    (C = 1 - exp(-gap / EXP_TAU)); the structure matrices are computed here, before any parallel worker
-    (a worker would see the default EXP_TAU of the module)."""
+    ({level or cluster: Graph}). ``structure``: 'temporal' (C = gap / STRUCTURE_SCALE), 'temporal_exp'
+    (C = 1 - exp(-gap / EXP_TAU)) or another variant of ``graph_multimodalsentence.STRUCTURE_BASES``
+    ('temporal_rel', '_signed', '+dur' node masses...); the structure matrices are computed here, before any
+    parallel worker (a worker would see the default EXP_TAU / REL_TAU of the module)."""
     from ot_distances import Fused_Gromov_Wasserstein_distance
 
     for g in [graphs[t] for t in targets] + list(centers.values()):
