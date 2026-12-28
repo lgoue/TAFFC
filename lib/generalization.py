@@ -17,6 +17,8 @@ Used by ``examples/rq5_generalization.ipynb``; the methods themselves (FGW baryc
 distances, embeddings, random forest on the cue counts) are those of ``auto_labels``.
 """
 
+import re
+
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
@@ -227,3 +229,102 @@ def compare_methods(scores, a, b, score="rho", quantiles=(0.025, 0.975)):
                      "gain": gain.mean(), "gain low": ci(gain)[0], "gain high": ci(gain)[1],
                      "P(gain <= 0)": float((gain <= 0).mean())})
     return pd.DataFrame(rows)
+
+
+#%% Perturbations: renamed cues, shuffled timing
+
+# A synonym for every cue of the perceptual study (key: "<modality>:<value>" as al.cue_counts, lower case).
+# The new value replaces the old one in the tag: the random forest sees an unknown cue, FGW sees a node whose
+# description is a slight rewording (and, for gestures, the table description with "character" -> "agent").
+CUE_SYNONYMS = {
+    # facial expressions
+    "f:confidence": "self-assurance", "f:neutral": "impassive", "f:hapiness": "joy", "f:happiness": "joy",
+    "f:confused": "puzzled", "f:bored": "uninterested", "f:scared": "frightened", "f:excitement": "enthusiasm",
+    "f:concerned": "worried", "f:concern": "worry", "f:sad": "sorrowful", "f:playfulness": "mischief",
+    # prosody
+    "i:thoughtful": "pensive", "i:short pause": "brief pause", "i:happy": "cheerful", "i:excited": "enthusiastic",
+    "i:annoyed": "irritated", "i:sighs": "sighing", "i:whisper": "hushed", "i:exhales sharply": "sharp exhale",
+    "i:confident": "assured", "i:inhales deeply": "deep breath", "i:chuckles": "light laugh", "i:nervous": "anxious",
+    "i:clears throat": "throat clearing",
+    # linguistic markers
+    "t:positive.emotion": "Positive.Affect", "t:impersonal.pronoun": "Impersonal.Pron",
+    "t:first.person.single": "First.Person.Singular", "t:second.person": "Addressee.Pronoun",
+    "t:conjunction.start": "Initial.Conjunction", "t:hedges": "Hedging", "t:negative.emotion": "Negative.Affect",
+    "t:negation": "Negative.Particle", "t:third.person": "Third.Person.Pronoun",
+    "t:contrast.conjunction": "Contrastive.Conjunction", "t:affirmation": "Agreement", "t:filler.pause": "Filled.Pause",
+    "t:truth.intensifier": "Certainty.Booster", "t:first.person.plural": "First.Person.Plural.Pronoun",
+    "t:please": "Politeness.Marker", "t:informal.title": "Casual.Address", "t:hello": "Greeting",
+    "t:formal.title": "Formal.Address",
+    # gestures
+    "g:acknowledging": "Acknowledge", "g:talking 2": "Speaking 2", "g:talking 3": "Speaking 3", "g:talking": "Speaking",
+    "g:pointing forward": "Point Ahead", "g:head nod yes": "Nod Yes", "g:arm gesture (left)": "Left Arm Gesture",
+    "g:arm gesture (right)": "Right Arm Gesture", "g:shrugging": "Shrug", "g:dismissing gesture": "Dismissive Wave",
+    "g:hard head nod": "Firm Nod", "g:agreeing 2": "Agree 2", "g:looking around": "Glancing Around",
+    "g:look around": "Glance Around", "g:pointing": "Point", "g:lengthy head nod": "Long Nod",
+    "g:pointing (right)": "Point Right", "g:pointing (left)": "Point Left", "g:thinking": "Pondering",
+    "g:look nails": "Inspect Nails", "g:no": "Head Shake", "g:shaking head no": "Head Shake No",
+    "g:fist pump": "Fist Raise", "g:nervously look around": "Anxiously Glance Around",
+    "g:look away gesture (right)": "Glance Away Right", "g:look away gesture (left)": "Glance Away Left",
+    "g:hands forward gesture": "Hands Forward", "g:thankful": "Grateful", "g:neutral idle": "Neutral Stand",
+    "g:idle": "Stand", "g:telling a secret (right)": "Whisper Secret Right",
+    "g:telling a secret (left)": "Whisper Secret Left", "g:wiping sweat": "Wipe Brow",
+    "g:quick informal bow": "Small Bow", "g:arm stretching": "Stretch Arms", "g:waving": "Wave",
+    "g:cocky head turn (right)": "Smug Head Turn Right", "g:look over shoulder (left)": "Glance Over Shoulder Left",
+    "g:look over shoulder (right)": "Glance Over Shoulder Right",
+}
+
+_TAG = re.compile(r"\{([fgt]):\s*([^}]*)\}|\[([^\]]*)\]")
+
+
+def _key(modality, value):
+    return f"{modality}:{re.sub(r'\s+', ' ', value).strip().lower()}"
+
+
+def rename_cues(text, renamed, synonyms=CUE_SYNONYMS):
+    """The transcript with the cues of ``renamed`` (a set of keys "<modality>:<value>") written with their
+    synonym; the other cues and the words are unchanged."""
+    def one(match):
+        if match.group(3) is not None:   # prosody; a tag inside it (rare) is kept inside, as al.cue_counts ignores it
+            inner = re.findall(r"\{[^}]*\}", match.group(3))
+            key = _key("i", re.sub(r"\{[^}]*\}", " ", match.group(3)))
+            if key not in renamed or key not in synonyms:
+                return match.group(0)
+            return "[" + " ".join([synonyms[key]] + inner) + "]"
+        modality, value = match.group(1), match.group(2)
+        values = value.split(",") if modality == "t" else [value]
+        new = [synonyms[_key(modality, v)] if _key(modality, v) in renamed and _key(modality, v) in synonyms
+               else v.strip() for v in values]
+        return match.group(0) if new == [v.strip() for v in values] else "{" + f"{modality}: " + ", ".join(new) + "}"
+    return _TAG.sub(one, text)
+
+
+def renamed_gesture_table(source, target, synonyms=CUE_SYNONYMS):
+    """Writes ``target``: the gesture table ``source`` plus one row per renamed gesture (new name, its
+    description with "character" -> "agent", same duration). Returns the number of rows added."""
+    table = pd.read_csv(source, decimal=",")
+    keys = {re.sub(r"\s+", "", n).lower(): k for k, n in zip(table.index, table["Name"])}
+    rows = []
+    for cue, new in synonyms.items():
+        if cue.startswith("g:") and re.sub(r"\s+", "", cue[2:]) in keys:
+            row = table.loc[keys[re.sub(r"\s+", "", cue[2:])]].copy()
+            row["Name"] = new
+            row["Description"] = re.sub(r"\bcharacter\b", "agent", str(row["Description"]))
+            rows.append(row)
+    pd.concat([table, pd.DataFrame(rows)], ignore_index=True).to_csv(target, index=False, decimal=",")
+    return len(rows)
+
+
+def shuffle_cue_slots(text, rng):
+    """The transcript with its cue tags permuted among their places in the text: the words, the cues and the set
+    of places are kept, which cue sits where is random (the timing of the cues is destroyed)."""
+    tags = [m.group(0) for m in _TAG.finditer(text)]
+    if len(tags) < 2:
+        return text
+    order = rng.permutation(len(tags))
+    parts = _TAG.split(text)
+    # re.split with 3 groups: text, g1, g2, g3, text, ...; rebuild with the permuted tags
+    texts = parts[::4]
+    out = [texts[0]]
+    for k, t in enumerate(texts[1:]):
+        out += [tags[order[k]], t]
+    return "".join(out)
