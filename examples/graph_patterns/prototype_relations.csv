@@ -1,0 +1,273 @@
+dimension,level,first,second,repeats,gap,first_position
+ability,High,f:confidence,t:First.Person.Single,5,1.0863700973377024,0.7553686789396503
+ability,High,f:confidence,t:Positive.Emotion,5,1.1215703806459687,0.7553686789396503
+ability,High,f:confidence,g:Acknowledging,5,0.6852924918044494,0.7726139209459758
+ability,High,f:confidence,t:Impersonal.Pronoun,5,1.3210730129654933,0.7726139209459758
+ability,High,t:Positive.Emotion,g:Acknowledging,5,2.438172794049471,4.8389882121844945
+ability,High,t:Impersonal.Pronoun,g:Acknowledging,5,2.4392289001928593,5.4316029068394
+ability,High,f:confidence,t:Conjunction.Start,4,1.7397888345761567,0.7726139209459758
+ability,High,t:Positive.Emotion,t:Impersonal.Pronoun,4,2.6335583497833985,4.57654698193806
+ability,High,g:Acknowledging,t:Conjunction.Start,4,2.5897168817260146,6.046424067682025
+ability,High,f:confidence,i:short pause,3,0.5761950268951803,0.7381234369333247
+ability,High,t:First.Person.Single,g:Acknowledging,3,2.6265595268050896,4.55766863139944
+ability,High,t:First.Person.Single,t:Positive.Emotion,3,2.41224482843946,4.55766863139944
+ability,High,t:Positive.Emotion,t:First.Person.Single,3,2.248990026376723,4.7585446550554265
+ability,High,f:confidence,i:thoughtful,2,0.6826922600488401,0.6685313381409579
+ability,High,f:confidence,f:confidence,2,0.23723894963958012,0.7782221887615866
+ability,High,i:short pause,f:confidence,2,2.559302747459629,3.9691027332354363
+ability,High,t:Positive.Emotion,f:confidence,2,2.1724195339051637,4.329259719244174
+ability,High,g:Acknowledging,t:First.Person.Single,2,2.284048512210691,5.677804487959335
+ability,High,f:confidence,g:Pointing Forward,1,0.06949994207401869,0.7381234369333247
+ability,High,g:Pointing Forward,f:confidence,1,0.6237714492308701,1.0167945598680563
+ability,High,g:Pointing Forward,g:Acknowledging,1,0.7073409598127938,1.0167945598680563
+ability,High,g:Pointing Forward,i:short pause,1,1.2725692315644221,1.0167945598680563
+ability,High,g:Pointing Forward,t:First.Person.Single,1,1.115010377928105,1.0167945598680563
+ability,High,g:Pointing Forward,t:Impersonal.Pronoun,1,0.8067884445121015,1.0167945598680563
+ability,High,g:Pointing Forward,t:Positive.Emotion,1,1.0076014738239545,1.0167945598680563
+ability,High,t:First.Person.Single,t:Impersonal.Pronoun,1,2.8741822647931974,3.983356143857038
+ability,High,i:short pause,g:Acknowledging,1,2.717952427971584,4.248381911942069
+ability,High,t:Impersonal.Pronoun,f:confidence,1,2.291050875001973,4.42433403660213
+ability,High,t:First.Person.Single,f:confidence,1,2.2150276981353305,4.55766863139944
+ability,High,t:Impersonal.Pronoun,t:Positive.Emotion,1,2.6705092797405316,4.7701223372704264
+ability,High,g:Acknowledging,t:Impersonal.Pronoun,1,2.190339047407711,5.540381952723353
+ability,Low,t:Filler.Pause,i:thoughtful,5,1.829307100063927,1.111221986408758
+ability,Low,t:Filler.Pause,t:First.Person.Single,5,1.475540151329948,1.111221986408758
+ability,Low,f:confused,i:short pause,5,1.3974815767175077,1.3577490753689139
+ability,Low,f:confused,t:Hedges,5,2.177703242596728,1.3577490753689139
+ability,Low,f:confused,t:Impersonal.Pronoun,5,1.8812179383032968,1.3577490753689139
+ability,Low,i:thoughtful,t:First.Person.Single,5,1.9358379016340157,1.5208685319206106
+ability,Low,f:confused,t:First.Person.Single,5,1.4670350302495696,1.5886241253962852
+ability,Low,f:confused,t:Positive.Emotion,5,2.336495835310014,1.5886241253962852
+ability,Low,i:short pause,t:Hedges,5,2.587363961258884,5.622436807088581
+ability,Low,i:short pause,t:Impersonal.Pronoun,5,2.6472303503440253,5.622436807088581
+ability,Low,t:Hedges,t:Positive.Emotion,5,2.451198198165308,6.7855987719324515
+ability,Low,t:Filler.Pause,f:confused,4,1.2188205492631368,1.076797699210926
+ability,Low,f:confused,f:neutral,4,0.7326793969403825,1.3343567290793348
+ability,Low,t:First.Person.Single,f:neutral,4,2.518904171441985,2.3985726778448138
+ability,Low,f:neutral,t:Positive.Emotion,4,1.2797729803764608,4.040523179333939
+ability,Low,f:neutral,i:short pause,4,1.249556609656725,4.110931849767624
+ability,Low,f:neutral,t:Hedges,4,1.5815388113196525,4.110931849767624
+ability,Low,f:neutral,t:Impersonal.Pronoun,4,1.4548018037767594,4.110931849767624
+ability,Low,i:short pause,t:Positive.Emotion,4,2.6492608279043726,6.0339396610767935
+ability,Low,t:Impersonal.Pronoun,t:Hedges,4,2.646476528206369,6.191873809060359
+ability,Low,t:Positive.Emotion,t:Impersonal.Pronoun,4,2.800379474100397,7.25718565846355
+ability,Low,f:confused,i:thoughtful,3,1.2360446587736773,1.3577490753689139
+ability,Low,g:Looking Around,i:short pause,3,0.26321659005184816,1.6096282338804035
+ability,Low,g:Looking Around,t:First.Person.Single,3,0.8644799779554098,1.6096282338804035
+ability,Low,g:Looking Around,t:Hedges,3,0.5811931653917806,1.6096282338804035
+ability,Low,g:Looking Around,t:Impersonal.Pronoun,3,0.4695051227351604,1.6096282338804035
+ability,Low,g:Looking Around,t:Positive.Emotion,3,0.45332915410995794,1.6096282338804035
+ability,Low,f:confused,g:Shrugging,3,1.1451628078923741,1.8194991754236567
+ability,Low,g:Shrugging,i:short pause,3,1.2932588491669927,4.462897990334643
+ability,Low,g:Shrugging,t:First.Person.Single,3,1.664742958117083,4.462897990334643
+ability,Low,g:Shrugging,t:Hedges,3,1.4992628845648734,4.462897990334643
+ability,Low,g:Shrugging,t:Impersonal.Pronoun,3,1.22711287010309,4.462897990334643
+ability,Low,g:Shrugging,t:Positive.Emotion,3,1.144503750622322,4.557070104069698
+ability,Low,t:First.Person.Single,t:Hedges,3,2.4446188927179406,5.921212700233428
+ability,Low,t:First.Person.Single,t:Impersonal.Pronoun,3,2.5808990082472527,6.05888593761906
+ability,Low,t:Impersonal.Pronoun,t:Positive.Emotion,3,2.7820554967958433,6.429308283625329
+ability,Low,t:Hedges,t:Impersonal.Pronoun,3,2.6723219785487053,6.613581537506507
+ability,Low,t:Filler.Pause,g:Looking Around,2,1.2093173216956044,1.076797699210926
+ability,Low,i:thoughtful,f:confused,2,1.0191454993167457,1.3522380734781314
+ability,Low,i:thoughtful,g:Looking Around,2,0.8655862455833336,1.3522380734781314
+ability,Low,g:Looking Around,f:neutral,2,0.1555963713107251,1.4607992024499965
+ability,Low,g:Looking Around,f:confused,2,0.16560762076085733,1.5550332209245852
+ability,Low,g:Looking Around,g:Shrugging,2,0.17754037512119833,1.7038622523549924
+ability,Low,i:thoughtful,g:Shrugging,2,2.773651481305511,1.8124834902920606
+ability,Low,i:thoughtful,f:neutral,2,2.6562992787914763,1.8778425350262462
+ability,Low,t:First.Person.Single,g:Shrugging,2,2.729526471324177,2.270760453522131
+ability,Low,f:neutral,g:Shrugging,2,0.5208984938410823,4.110931849767624
+ability,Low,f:neutral,t:First.Person.Single,2,1.4694948748806205,4.110931849767624
+ability,Low,t:First.Person.Single,i:short pause,2,2.6500541172217176,5.817263168243626
+ability,Low,t:First.Person.Single,t:Positive.Emotion,2,2.383138818495463,6.196559175004692
+ability,Low,t:Impersonal.Pronoun,t:Impersonal.Pronoun,2,2.929281731093425,6.383240485239153
+ability,Low,f:confused,t:Filler.Pause,1,1.089458032646325,1.2733487085371236
+ability,Low,f:confused,g:Looking Around,1,0.34145417650519116,1.3109643827897555
+ability,Low,g:Looking Around,i:thoughtful,1,0.8544118017853026,1.3119701710195892
+ability,Low,g:Looking Around,t:Filler.Pause,1,0.9104208728903511,1.3119701710195892
+ability,Low,t:Filler.Pause,f:neutral,1,2.9528177336110275,1.4034898983533464
+ability,Low,i:short pause,t:First.Person.Single,1,1.8925831720160056,5.205873454329584
+ability,Low,t:Impersonal.Pronoun,i:short pause,1,2.104830786107563,6.812041635982916
+ability,Low,t:Positive.Emotion,t:Positive.Emotion,1,2.5510209469952794,7.238714804446466
+ability,Medium,f:confidence,f:neutral,5,0.21057822996352424,1.3338376635019995
+ability,Medium,f:confidence,g:Acknowledging,5,0.931721075718655,1.3338376635019995
+ability,Medium,f:confidence,i:thoughtful,5,0.9988483499655725,1.3338376635019995
+ability,Medium,f:confidence,t:First.Person.Single,5,1.620334778068841,1.3338376635019995
+ability,Medium,f:confidence,t:Impersonal.Pronoun,5,1.2268177271384084,1.3338376635019995
+ability,Medium,f:confidence,t:Positive.Emotion,5,1.2479501609380943,1.3338376635019995
+ability,Medium,f:neutral,t:Positive.Emotion,5,1.4646632199583358,5.11129672770781
+ability,Medium,f:neutral,g:Acknowledging,5,1.122452502538279,5.157529630522909
+ability,Medium,f:neutral,t:Impersonal.Pronoun,5,1.6507248070429985,5.157529630522909
+ability,Medium,t:Positive.Emotion,g:Acknowledging,5,2.2862515878585947,6.213009723571204
+ability,Medium,g:Acknowledging,t:Impersonal.Pronoun,5,2.4663667600720576,6.686596802519827
+ability,Medium,f:confidence,i:short pause,4,0.8036922833367425,1.3305312798814684
+ability,Medium,f:confidence,t:Conjunction.Start,4,1.7833113156348812,1.4693326921674525
+ability,Medium,t:First.Person.Single,f:neutral,4,2.5468932774577158,4.3101463824599975
+ability,Medium,f:neutral,t:Conjunction.Start,4,1.646365965045233,5.11129672770781
+ability,Medium,t:Impersonal.Pronoun,g:Acknowledging,4,2.564097018826752,6.540928044330817
+ability,Medium,f:confidence,t:Second.Person,3,1.3696504562431675,1.6048277208329056
+ability,Medium,f:neutral,t:Second.Person,3,1.2430479697275656,5.157529630522909
+ability,Medium,i:short pause,g:Acknowledging,3,2.7520889902139514,5.185689217414558
+ability,Medium,i:short pause,t:Positive.Emotion,3,2.7399637702931217,5.185689217414558
+ability,Medium,t:Positive.Emotion,t:Second.Person,3,2.763608732604375,6.213009723571204
+ability,Medium,t:Positive.Emotion,t:Impersonal.Pronoun,3,2.6070082272572224,6.271299281378606
+ability,Medium,i:thoughtful,f:neutral,2,2.1773356793011893,3.055917150374835
+ability,Medium,i:short pause,f:neutral,2,2.194592885237901,4.236226173725565
+ability,Medium,f:neutral,i:short pause,2,1.5560342363768074,5.11129672770781
+ability,Medium,i:short pause,t:Impersonal.Pronoun,2,2.661628899300066,5.329031321457654
+ability,Medium,g:Acknowledging,t:Conjunction.Start,2,2.182015908455221,6.280095999374391
+ability,Medium,g:Acknowledging,t:Positive.Emotion,2,2.4785568681232784,6.451851929736653
+ability,Medium,t:First.Person.Single,t:Positive.Emotion,1,2.9599734368449067,4.433301975952229
+ability,Medium,f:neutral,t:First.Person.Single,1,1.8945861557911927,5.360728545510569
+ability,Medium,t:First.Person.Single,g:Acknowledging,1,2.872108841408252,5.6201050620421436
+ability,Medium,t:Positive.Emotion,t:Positive.Emotion,1,2.8161650280101256,5.736764483201533
+ability,Medium,g:Acknowledging,t:Second.Person,1,2.287480264138071,6.1083400690121294
+ability,Medium,t:Impersonal.Pronoun,t:Positive.Emotion,1,2.4621578522457996,6.4203278859748085
+ability,Medium,t:Impersonal.Pronoun,t:Impersonal.Pronoun,1,2.6820066409217707,6.787560349070753
+ability,Medium,t:Impersonal.Pronoun,t:Second.Person,1,2.4828612304533504,6.787560349070753
+ability,Medium,t:Conjunction.Start,g:Acknowledging,1,2.4948256470135126,6.915503805926728
+ability,Medium,t:Second.Person,g:Acknowledging,1,1.9516692364008144,7.193283554745337
+benevolence,High,f:confidence,f:hapiness,5,0.3959629896773725,1.2223056517211441
+benevolence,High,f:confidence,i:thoughtful,5,1.759084218985238,1.2223056517211441
+benevolence,High,f:confidence,t:Impersonal.Pronoun,5,2.075970551013099,1.2223056517211441
+benevolence,High,f:confidence,t:Positive.Emotion,5,1.562312848616596,1.2223056517211441
+benevolence,High,f:confidence,t:Second.Person,5,2.3318574119256983,1.2223056517211441
+benevolence,High,f:confidence,t:First.Person.Single,5,1.3139464418266953,1.264020537547842
+benevolence,High,i:thoughtful,f:hapiness,5,2.2602695845830736,2.7659389501090508
+benevolence,High,f:hapiness,t:Impersonal.Pronoun,5,1.6618085900249986,3.8836388250301157
+benevolence,High,f:hapiness,t:Positive.Emotion,5,1.3977249035184627,3.8836388250301157
+benevolence,High,f:hapiness,t:Second.Person,5,1.618709906316642,3.8836388250301157
+benevolence,High,t:Positive.Emotion,t:Impersonal.Pronoun,5,2.554636625401856,5.906870554486878
+benevolence,High,f:confidence,g:Acknowledging,4,1.3241941211361352,1.1633380117308225
+benevolence,High,f:confidence,i:happy,4,1.1859422042585899,1.264020537547842
+benevolence,High,f:hapiness,t:First.Person.Single,4,1.78810637738397,3.599270589352399
+benevolence,High,f:hapiness,g:Acknowledging,4,0.9684968169541615,4.10383281946152
+benevolence,High,t:First.Person.Single,g:Acknowledging,4,2.3560768422503715,4.687078117667879
+benevolence,High,t:Positive.Emotion,g:Acknowledging,4,2.3521233661104746,5.870786686284124
+benevolence,High,i:happy,f:hapiness,3,2.2412523574359122,2.9561400543172676
+benevolence,High,t:First.Person.Single,t:Positive.Emotion,3,2.603162654740081,4.182138997195642
+benevolence,High,t:Impersonal.Pronoun,g:Acknowledging,3,2.269221445211069,6.807771121189541
+benevolence,High,g:Acknowledging,t:Second.Person,3,2.0881950007989603,7.052797274595363
+benevolence,High,i:happy,t:First.Person.Single,2,2.836894092433936,2.8794081906537237
+benevolence,High,i:happy,g:Acknowledging,2,2.416438011608499,4.047960256343828
+benevolence,High,g:Acknowledging,t:Impersonal.Pronoun,2,2.784584413457721,6.673942267260778
+benevolence,High,g:Acknowledging,t:Positive.Emotion,2,2.6617842767607915,7.077920576274071
+benevolence,High,f:confidence,i:short pause,1,1.7317553181436147,1.0750864378461649
+benevolence,High,f:confidence,t:Conjunction.Start,1,2.105907000006944,1.0750864378461649
+benevolence,High,i:thoughtful,t:First.Person.Single,1,2.570162692801869,1.854012112201672
+benevolence,High,f:hapiness,i:happy,1,1.503038466874578,3.599270589352399
+benevolence,High,t:First.Person.Single,f:hapiness,1,1.5746021899871208,3.688752510555669
+benevolence,High,i:short pause,f:hapiness,1,1.8915765540031253,4.096945429778216
+benevolence,High,f:hapiness,t:Conjunction.Start,1,2.1605579595225093,4.669211509028415
+benevolence,High,t:First.Person.Single,i:happy,1,2.232230252362473,4.6755254838356155
+benevolence,High,t:First.Person.Single,t:Second.Person,1,2.968668397424067,4.687078117667879
+benevolence,High,t:Positive.Emotion,t:Positive.Emotion,1,2.4066246334366763,4.884393307536219
+benevolence,High,i:happy,t:Positive.Emotion,1,2.5841332960449535,4.920395325131534
+benevolence,High,t:Second.Person,g:Acknowledging,1,2.09267667279964,6.092049379204956
+benevolence,High,t:Conjunction.Start,g:Acknowledging,1,2.57473479693922,6.328846500735599
+benevolence,Low,i:thoughtful,f:bored,5,1.646279295097353,1.1695379551644063
+benevolence,Low,f:neutral,f:bored,5,0.48785508413814305,1.7148989786865176
+benevolence,Low,f:neutral,g:Dismissing Gesture,5,0.5425146660449193,1.7148989786865176
+benevolence,Low,f:neutral,i:short pause,5,0.4514315246085187,1.7148989786865176
+benevolence,Low,f:neutral,t:Impersonal.Pronoun,5,1.032587699476119,1.7148989786865176
+benevolence,Low,f:neutral,t:Positive.Emotion,5,1.14419836147478,1.7148989786865176
+benevolence,Low,f:bored,i:short pause,5,1.869313163256629,2.544138497760384
+benevolence,Low,f:bored,t:Impersonal.Pronoun,5,2.3172386073967717,2.544138497760384
+benevolence,Low,f:bored,t:Positive.Emotion,5,1.9627683030543022,2.544138497760384
+benevolence,Low,g:Dismissing Gesture,t:Impersonal.Pronoun,5,1.050774968523921,2.741092093286546
+benevolence,Low,i:short pause,t:Impersonal.Pronoun,5,2.4571031068451883,4.403256798113116
+benevolence,Low,i:thoughtful,f:neutral,4,1.1995120617908257,1.0689491321033076
+benevolence,Low,i:thoughtful,g:Dismissing Gesture,4,1.7368447714307615,1.2266663854187305
+benevolence,Low,f:neutral,t:Conjunction.Start,4,1.2939833149145588,1.65168212319904
+benevolence,Low,f:neutral,t:First.Person.Single,4,1.2556795940417889,1.7236176380591086
+benevolence,Low,f:bored,t:First.Person.Single,4,2.5015639821654165,2.489795347365093
+benevolence,Low,g:Dismissing Gesture,t:First.Person.Single,4,1.2268816103870408,2.741092093286546
+benevolence,Low,t:Conjunction.Start,t:Impersonal.Pronoun,4,2.788820784918184,5.029267124409532
+benevolence,Low,f:neutral,f:confidence,3,0.2852022859079988,1.57102794896638
+benevolence,Low,g:Dismissing Gesture,i:short pause,3,0.9632058925114401,2.1420846321547824
+benevolence,Low,g:Dismissing Gesture,t:Positive.Emotion,3,1.0155741800217761,2.1420846321547824
+benevolence,Low,f:bored,g:Dismissing Gesture,3,1.0024569969490267,2.435452196969802
+benevolence,Low,f:bored,f:confidence,3,1.6964780198605673,2.544138497760384
+benevolence,Low,f:bored,t:Conjunction.Start,3,2.643360039666102,2.544138497760384
+benevolence,Low,g:Dismissing Gesture,t:Conjunction.Start,3,1.1505164871174849,3.34009955441831
+benevolence,Low,i:short pause,t:Positive.Emotion,3,2.5229243747399996,3.670645181348395
+benevolence,Low,f:confidence,i:short pause,3,1.729256661441948,4.068290083951506
+benevolence,Low,f:confidence,t:Conjunction.Start,3,1.852329835984573,4.068290083951506
+benevolence,Low,f:confidence,t:Impersonal.Pronoun,3,1.6669421620911642,4.068290083951506
+benevolence,Low,f:confidence,t:Positive.Emotion,3,1.4884400139952478,4.068290083951506
+benevolence,Low,t:Positive.Emotion,t:Impersonal.Pronoun,3,2.508047880417077,4.428911634146729
+benevolence,Low,t:Impersonal.Pronoun,t:Impersonal.Pronoun,3,2.813295525846616,5.773702651443299
+benevolence,Low,g:Dismissing Gesture,f:bored,2,0.7525109866153961,2.060373759033505
+benevolence,Low,g:Dismissing Gesture,f:confidence,2,0.7606032905194822,2.659381220165269
+benevolence,Low,i:short pause,t:First.Person.Single,2,2.474664635152287,4.006103635046838
+benevolence,Low,i:short pause,g:Dismissing Gesture,2,1.731993285135976,4.05762246915598
+benevolence,Low,t:Positive.Emotion,t:Conjunction.Start,2,2.8674001680722476,4.428911634146729
+benevolence,Low,t:Positive.Emotion,g:Dismissing Gesture,2,1.732370741808821,4.701516780895275
+benevolence,Low,t:Positive.Emotion,t:First.Person.Single,2,2.0059910198319004,4.714588127879704
+benevolence,Low,t:Positive.Emotion,t:Positive.Emotion,2,2.3086100947473303,4.714588127879704
+benevolence,Low,t:Conjunction.Start,t:First.Person.Single,2,2.5104323287765773,4.99152422264871
+benevolence,Low,t:Impersonal.Pronoun,t:Positive.Emotion,2,2.513222896290518,5.199829665938392
+benevolence,Low,t:Impersonal.Pronoun,t:Conjunction.Start,2,2.289543139433666,5.41316039615275
+benevolence,Low,i:thoughtful,f:confidence,1,2.9635642256130583,0.9636744503693195
+benevolence,Low,f:neutral,i:thoughtful,1,1.2020511370618696,1.7148989786865176
+benevolence,Low,t:First.Person.Single,f:confidence,1,1.8606247178925455,3.8010036614901725
+benevolence,Low,t:First.Person.Single,i:short pause,1,2.8942241462487317,3.8010036614901725
+benevolence,Low,t:First.Person.Single,t:Conjunction.Start,1,2.635727113616765,3.8010036614901725
+benevolence,Low,f:confidence,t:First.Person.Single,1,1.3869551578778343,3.86166963235349
+benevolence,Low,f:confidence,g:Dismissing Gesture,1,1.4622867781008007,4.243185461316053
+benevolence,Low,t:Positive.Emotion,i:short pause,1,2.8567341691284005,4.364256091069857
+benevolence,Low,i:short pause,t:Conjunction.Start,1,2.6952274135300325,4.464695971310396
+benevolence,Low,t:Conjunction.Start,g:Dismissing Gesture,1,2.1993206411091353,4.946655456721521
+benevolence,Low,t:Conjunction.Start,t:Positive.Emotion,1,2.22370421800474,5.111878792097543
+benevolence,Low,t:Impersonal.Pronoun,t:First.Person.Single,1,2.4458125895532272,5.199829665938392
+benevolence,Low,t:First.Person.Single,t:Positive.Emotion,1,2.1959908656752,5.203906094757943
+benevolence,Low,t:Impersonal.Pronoun,g:Dismissing Gesture,1,2.191868212914046,5.831377468522783
+benevolence,Medium,f:confidence,t:Positive.Emotion,5,1.9478074213350494,0.5888105159976552
+benevolence,Medium,f:confidence,t:Impersonal.Pronoun,5,1.2078455965413961,0.6137534892610629
+benevolence,Medium,f:confidence,f:neutral,5,0.34348240214435166,0.6386964625244705
+benevolence,Medium,f:confidence,g:Acknowledging,5,1.6418102814624769,0.6386964625244705
+benevolence,Medium,f:confidence,i:short pause,5,0.7972295560104997,0.6386964625244705
+benevolence,Medium,i:short pause,g:Acknowledging,5,2.4816241159771777,5.43533139879682
+benevolence,Medium,i:short pause,t:Impersonal.Pronoun,5,2.2926093812842594,5.43533139879682
+benevolence,Medium,f:neutral,g:Acknowledging,5,0.6225401230339979,5.799184113549388
+benevolence,Medium,f:neutral,t:Impersonal.Pronoun,5,1.6351752452188226,5.799184113549388
+benevolence,Medium,f:neutral,t:Positive.Emotion,5,1.3558094745250548,5.799184113549388
+benevolence,Medium,t:Positive.Emotion,g:Acknowledging,5,2.603469145340206,6.174982908413012
+benevolence,Medium,t:Impersonal.Pronoun,g:Acknowledging,5,2.261276967149158,6.730242799442646
+benevolence,Medium,f:confidence,i:thoughtful,4,0.5935814249859639,0.6137534892610629
+benevolence,Medium,f:confidence,t:Second.Person,4,1.8549769085978296,0.6137534892610629
+benevolence,Medium,f:confidence,t:First.Person.Single,4,1.4575051336165665,0.664126830094127
+benevolence,Medium,f:confidence,t:Hedges,4,1.6383203894159104,0.6890698033575346
+benevolence,Medium,t:First.Person.Single,f:neutral,4,1.990227683444908,4.321942200925157
+benevolence,Medium,t:Positive.Emotion,t:Impersonal.Pronoun,4,2.4708832506645164,5.789331629905561
+benevolence,Medium,t:Second.Person,g:Acknowledging,4,2.3873415944103815,6.741238524150705
+benevolence,Medium,t:Hedges,f:neutral,3,1.7128983566774565,5.085111559256116
+benevolence,Medium,t:Hedges,g:Acknowledging,3,2.5272418196568305,5.085111559256116
+benevolence,Medium,i:short pause,f:neutral,3,1.0381432888301236,5.228940756091892
+benevolence,Medium,i:short pause,t:Positive.Emotion,3,2.5136517916169665,5.228940756091892
+benevolence,Medium,t:Positive.Emotion,f:neutral,3,1.118740769971878,5.573560290532418
+benevolence,Medium,f:neutral,t:Second.Person,3,1.0878504283679775,5.887271826911572
+benevolence,Medium,f:confidence,t:Conjunction.Start,2,2.429153467636505,0.6890698033575346
+benevolence,Medium,t:First.Person.Single,g:Acknowledging,2,2.8273131339257067,4.6092287387964666
+benevolence,Medium,t:Hedges,t:Second.Person,2,2.5349421693526097,5.084273489339646
+benevolence,Medium,i:short pause,t:Hedges,2,2.716495295166615,5.428488083090275
+benevolence,Medium,f:neutral,t:Conjunction.Start,2,1.4552745028071081,5.569668562381189
+benevolence,Medium,f:neutral,i:short pause,2,1.005934731814484,5.6351175311558785
+benevolence,Medium,i:short pause,t:Second.Person,2,2.676444141365825,5.687549596516437
+benevolence,Medium,t:Conjunction.Start,g:Acknowledging,2,2.7301620144310363,5.929223615580323
+benevolence,Medium,i:thoughtful,f:confidence,1,0.6647802848897976,0.6362364073024742
+benevolence,Medium,i:thoughtful,t:First.Person.Single,1,2.4255198139259977,0.6362364073024742
+benevolence,Medium,f:confidence,"t:Contrast.Conjunction, Conjunction.Start",1,2.1182588171310304,0.7438979514499254
+benevolence,Medium,t:Hedges,i:short pause,1,2.8806523443699845,5.31954253299439
+benevolence,Medium,t:Second.Person,f:neutral,1,1.6916083859596416,5.614227929836369
+benevolence,Medium,t:Impersonal.Pronoun,f:neutral,1,0.9186456651170067,5.635523696403158
+benevolence,Medium,t:Positive.Emotion,i:short pause,1,2.4039690228124715,5.694320218202465
+benevolence,Medium,t:Positive.Emotion,t:Hedges,1,2.9207390005067024,5.694320218202465
+benevolence,Medium,f:neutral,"t:Contrast.Conjunction, Conjunction.Start",1,1.4792968572395782,5.887271826911572
+benevolence,Medium,f:neutral,t:Hedges,1,1.5789558520917812,5.887271826911572
+benevolence,Medium,t:Impersonal.Pronoun,t:Positive.Emotion,1,2.4950373905769543,6.150577700624526
+benevolence,Medium,t:Second.Person,t:Hedges,1,1.7944871662462079,6.6194123567874605
+benevolence,Medium,t:Hedges,t:Impersonal.Pronoun,1,2.961943675663792,6.671085078603114
+benevolence,Medium,"t:Contrast.Conjunction, Conjunction.Start",g:Acknowledging,1,2.4030695101007638,6.898563987054964
+benevolence,Medium,g:Acknowledging,t:Impersonal.Pronoun,1,2.106070289109343,7.890375854543946
+benevolence,Medium,g:Acknowledging,t:Positive.Emotion,1,1.7991515496804835,8.323573506268364
