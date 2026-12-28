@@ -1,0 +1,169 @@
+node,main_label,distance,nearest,position,dimension,atom
+7,t:First.Person.Single,0.4762027,"t:First.Person.Single (0.48), t:First.Person.Single, Positive.Emotion (0.78), t:First.Person.Plural (1.00)",0.9840123593471838,ability,0
+13,start,0.021344803,"start (0.02), t:Conjunction.Start (0.08), t:Affirmation (0.17)",1.2609458923615722,ability,0
+5,g:Shrugging,5.550533,"g:Shrugging (5.55), g:Shaking Head No (5.62), g:Pointing Forward (5.68)",1.8274594735518774,ability,0
+11,t:Impersonal.Pronoun,0.025696652,"t:Impersonal.Pronoun (0.03), t:Negation (0.03), t:Contrast.Conjunction (0.11)",4.554719823878535,ability,0
+1,t:Negation,0.6521131,"t:Negation (0.65), t:Filler.Pause (0.69), t:Contrast.Conjunction, Conjunction.Start (0.69)",22.36766471405045,ability,0
+2,t:Third.Person,2.067881,"t:Third.Person (2.07), t:Second.Person (2.17), t:First.Person.Plural (2.24)",25.0,ability,0
+3,t:Negation,0.02686938,"t:Negation (0.03), t:Impersonal.Pronoun (0.03), t:Contrast.Conjunction (0.09)",25.0,ability,0
+0,f:confused,1.3206575,"f:confused (1.32), f:scared (1.45), g:Looking Around (1.58)",25.0,ability,0
+6,"t:Positive.Emotion, Negative.Emotion",0.40958083,"t:Positive.Emotion, Negative.Emotion (0.41), t:Positive.Emotion (0.42), t:Positive.Emotion, Affirmation (0.44)",25.0,ability,0
+4,t:Positive.Emotion,0.39730152,"t:Positive.Emotion (0.40), t:Positive.Emotion, Affirmation (0.44), t:Hedges (0.52)",25.0,ability,0
+9,i:excited,0.19737719,"i:excited (0.20), f:excitement (0.26), f:hapiness (0.29)",25.0,ability,0
+8,t:First.Person.Single,3.38731,"t:First.Person.Single (3.39), t:First.Person.Plural (3.63), t:Conjunction.Start (3.92)",25.0,ability,0
+10,t:Impersonal.Pronoun,0.23547304,"t:Impersonal.Pronoun (0.24), t:Contrast.Conjunction (0.29), t:Negation (0.29)",25.0,ability,0
+12,t:Positive.Emotion,0.08035893,"t:Positive.Emotion (0.08), t:Positive.Emotion, Affirmation (0.10), t:Positive.Emotion, Negative.Emotion (0.17)",25.0,ability,0
+0,f:confidence,0.799507,"f:confidence (0.80), g:Neutral Idle (1.02), f:happiness (1.03)",0.0,ability,1
+1,t:Negative.Emotion,0.55023885,"t:Negative.Emotion (0.55), t:Hedges, Negative.Emotion (0.61), t:Formal.Title, Negative.Emotion (0.62)",0.0,ability,1
+2,g:Arm Gesture (Left),0.31352544,"g:Arm Gesture (Left) (0.31), g:Arm Gesture (Right) (0.62), g:Pointing Forward (0.64)",0.0,ability,1
+5,g:Pointing Forward,1.5093445,"g:Pointing Forward (1.51), g:Looking Around (1.78), g:Look Around (1.84)",0.0,ability,1
+6,t:Positive.Emotion,0.25892633,"t:Positive.Emotion (0.26), f:excitement (0.26), f:happiness (0.29)",0.0,ability,1
+10,start,0.45620725,"start (0.46), t:Hello (0.47), t:Affirmation (0.48)",0.0,ability,1
+13,start,0.052826613,"start (0.05), t:Conjunction.Start (0.34), t:Affirmation (0.46)",0.0,ability,1
+11,t:Impersonal.Pronoun,0.013058886,"t:Impersonal.Pronoun (0.01), t:Negation (0.10), t:Contrast.Conjunction (0.16)",0.17266218054285937,ability,1
+9,f:excitement,1.2916799,"f:excitement (1.29), i:excited (1.48), t:Positive.Emotion (1.70)",1.064605918303734,ability,1
+12,i:happy,0.09569531,"i:happy (0.10), t:Positive.Emotion (0.11), f:happiness (0.14)",1.2302310068093805,ability,1
+8,g:Acknowledging,1.976474,"g:Acknowledging (1.98), g:Agreeing 2 (2.56), i:chuckles (2.61)",1.3714410414165923,ability,1
+4,t:Positive.Emotion,1.7374326,"t:Positive.Emotion (1.74), t:Positive.Emotion, Affirmation (1.82), t:Positive.Emotion, Negative.Emotion (1.82)",7.84304672866465,ability,1
+3,t:Impersonal.Pronoun,0.05042255,"t:Impersonal.Pronoun (0.05), t:Negation (0.08), f:confused (0.13)",11.320148810908892,ability,1
+7,t:Negative.Emotion,3.196127,"t:Negative.Emotion (3.20), t:Contrast.Conjunction (3.22), f:confused (3.26)",25.0,ability,1
+0,f:confidence,0.2895798,"f:confidence (0.29), f:happiness (0.50), g:Neutral Idle (0.52)",0.0,ability,2
+2,g:Talking 2,4.130584,"g:Talking 2 (4.13), g:Talking 3 (4.16), g:Hard Head Nod (4.28)",0.0,ability,2
+7,t:First.Person.Single,0.5809498,"t:First.Person.Single (0.58), t:First.Person.Single, Positive.Emotion (0.90), t:First.Person.Plural (1.17)",0.0,ability,2
+9,i:thoughtful,0.94481504,"i:thoughtful (0.94), i:confident (1.13), i:happy (1.16)",0.0,ability,2
+6,t:Positive.Emotion,1.2319047,"t:Positive.Emotion (1.23), t:Positive.Emotion, Affirmation (1.33), i:happy (1.38)",0.34978110887208247,ability,2
+3,t:Impersonal.Pronoun,0.023936443,"t:Impersonal.Pronoun (0.02), t:Negation (0.06), t:Contrast.Conjunction (0.15)",0.6978885874248211,ability,2
+13,start,0.008555929,"start (0.01), t:Conjunction.Start (0.11), t:Affirmation (0.17)",0.7108219589771401,ability,2
+8,g:Hard Head Nod,0.336097,"g:Hard Head Nod (0.34), g:Agreeing 2 (0.67), g:Acknowledging (0.75)",0.8759122273658071,ability,2
+12,t:Positive.Emotion,0.07847729,"t:Positive.Emotion (0.08), t:Positive.Emotion, Affirmation (0.14), t:Positive.Emotion, Negative.Emotion (0.22)",4.374500915594021,ability,2
+4,f:happiness,2.5054362,"f:happiness (2.51), t:Positive.Emotion (2.55), i:happy (2.56)",15.887972676520597,ability,2
+5,f:excitement,5.390876,"f:excitement (5.39), i:excited (5.57), f:hapiness (5.64)",25.0,ability,2
+1,g:Hard Head Nod,0.8988281,"g:Hard Head Nod (0.90), f:excitement (1.03), t:Positive.Emotion, Affirmation (1.08)",25.0,ability,2
+11,t:Impersonal.Pronoun,0.053192653,"t:Impersonal.Pronoun (0.05), t:Negation (0.16), t:Second.Person (0.23)",25.0,ability,2
+10,t:Third.Person,0.23855132,"t:Third.Person (0.24), f:hapiness (0.27), f:confidence (0.28)",25.0,ability,2
+0,f:confidence,0.044960447,"f:confidence (0.04), f:happiness (0.22), g:Neutral Idle (0.23)",0.0,ability,3
+1,i:thoughtful,3.3809867,"i:thoughtful (3.38), i:confident (3.54), i:happy (3.68)",0.0,ability,3
+2,g:Arm Gesture (Right),1.6206179,"g:Arm Gesture (Right) (1.62), g:Arm Gesture (Left) (1.70), g:Pointing Forward (2.02)",0.0,ability,3
+13,start,0.0075329132,"start (0.01), t:Conjunction.Start (0.14), t:Affirmation (0.21)",0.0,ability,3
+4,t:Positive.Emotion,1.2916723,"t:Positive.Emotion (1.29), t:Positive.Emotion, Affirmation (1.32), f:happiness (1.51)",0.02155380758645584,ability,3
+10,t:Conjunction.Start,0.46259618,"t:Conjunction.Start (0.46), t:Contrast.Conjunction, Conjunction.Start (0.60), start (0.70)",0.09134693923331577,ability,3
+6,t:Positive.Emotion,1.6808147,"t:Positive.Emotion (1.68), t:Positive.Emotion, Affirmation (1.75), t:Positive.Emotion, Negative.Emotion (2.02)",1.2793350244081538,ability,3
+8,t:First.Person.Single,0.18046859,"t:First.Person.Single (0.18), g:Hard Head Nod (0.27), g:Talking 2 (0.29)",2.5646882070424315,ability,3
+11,t:Conjunction.Start,0.1012839,"t:Conjunction.Start (0.10), t:Contrast.Conjunction, Conjunction.Start (0.14), t:First.Person.Plural (0.14)",3.553417255204833,ability,3
+5,f:neutral,3.0550709,"f:neutral (3.06), g:Neutral Idle (4.16), f:confidence (4.37)",3.5717774044783512,ability,3
+7,t:First.Person.Single,0.2070391,"t:First.Person.Single (0.21), t:First.Person.Single, Positive.Emotion (0.39), t:First.Person.Plural (0.54)",4.020129827755895,ability,3
+3,t:Contrast.Conjunction,0.10419302,"t:Contrast.Conjunction (0.10), t:Negation (0.11), t:Contrast.Conjunction, Conjunction.Start (0.12)",5.305274826432997,ability,3
+9,i:short pause,1.777073,"i:short pause (1.78), i:whisper (2.13), i:sighs (2.48)",25.0,ability,3
+12,t:Positive.Emotion,0.5254837,"t:Positive.Emotion (0.53), t:Positive.Emotion, Affirmation (0.60), t:Positive.Emotion, Negative.Emotion (0.76)",25.0,ability,3
+0,f:confused,2.5232027,"f:confused (2.52), f:scared (2.65), g:Looking Around (2.81)",0.0,ability,4
+1,t:Filler.Pause,0.3012187,"t:Filler.Pause (0.30), i:sighs (0.50), i:short pause (0.57)",0.0,ability,4
+2,g:Shrugging,0.3604805,"g:Shrugging (0.36), g:Talking 2 (0.36), g:Talking 3 (0.45)",0.0,ability,4
+7,t:First.Person.Single,0.12617163,"t:First.Person.Single (0.13), t:First.Person.Single, Positive.Emotion (0.35), t:First.Person.Plural (0.42)",0.0,ability,4
+6,g:Looking Around,3.9449673,"g:Looking Around (3.94), g:Nervously Look Around (4.07), g:Look Around (4.10)",0.0,ability,4
+10,t:Filler.Pause,0.17187968,"t:Filler.Pause (0.17), t:Contrast.Conjunction (0.30), t:Contrast.Conjunction, Conjunction.Start (0.34)",0.0,ability,4
+13,start,0.01033829,"start (0.01), t:Conjunction.Start (0.13), t:Affirmation (0.19)",0.0,ability,4
+12,f:neutral,0.2953021,"f:neutral (0.30), i:whisper (0.36), g:Pointing (Left) (0.37)",2.7045346842106026,ability,4
+9,i:short pause,0.39292055,"i:short pause (0.39), i:whisper (0.47), i:sighs (0.62)",2.808577722614009,ability,4
+3,t:Impersonal.Pronoun,0.026883004,"t:Impersonal.Pronoun (0.03), t:Negation (0.05), t:Contrast.Conjunction (0.11)",2.9869714164309635,ability,4
+5,f:hapiness,0.28173083,"f:hapiness (0.28), g:Talking 3 (0.44), f:confidence (0.46)",8.018268499333933,ability,4
+4,t:Hedges,2.1951542,"t:Hedges (2.20), t:Negation (2.54), t:Contrast.Conjunction (2.64)",8.127601437080385,ability,4
+8,t:First.Person.Single,0.48427624,"t:First.Person.Single (0.48), t:First.Person.Plural (0.60), t:Impersonal.Pronoun (0.69)",9.414372660072408,ability,4
+11,t:Impersonal.Pronoun,0.03526616,"t:Impersonal.Pronoun (0.04), t:Negation (0.09), t:Contrast.Conjunction (0.17)",25.0,ability,4
+0,f:confidence,2.931528,"f:confidence (2.93), g:Neutral Idle (3.05), i:confident (3.14)",0.0,ability,5
+1,t:Negation,0.8921115,"t:Negation (0.89), t:Impersonal.Pronoun (0.91), t:Second.Person (0.95)",0.0,ability,5
+2,t:Second.Person,0.6304172,"t:Second.Person (0.63), g:Arm Gesture (Left) (0.69), g:Talking 2 (0.72)",0.0,ability,5
+9,i:thoughtful,0.20033428,"i:thoughtful (0.20), t:Filler.Pause (0.23), t:Negation (0.28)",0.5934746176103816,ability,5
+13,start,0.0060408358,"start (0.01), t:Conjunction.Start (0.12), t:Affirmation (0.19)",1.0179045000972025,ability,5
+4,t:Impersonal.Pronoun,6.090315,"t:Impersonal.Pronoun (6.09), t:Negation (6.15), t:Contrast.Conjunction, Conjunction.Start (6.22)",3.9135246772962184,ability,5
+12,t:Positive.Emotion,0.040895417,"t:Positive.Emotion (0.04), t:Positive.Emotion, Affirmation (0.06), t:Positive.Emotion, Negative.Emotion (0.10)",4.6438938039209035,ability,5
+5,f:neutral,1.3267419,"f:neutral (1.33), g:Neutral Idle (1.92), f:confidence (1.97)",7.2813691206389874,ability,5
+7,t:Second.Person,0.050073147,"t:Second.Person (0.05), t:Third.Person (0.23), t:First.Person.Single (0.33)",25.0,ability,5
+6,i:confident,1.6208242,"i:confident (1.62), t:First.Person.Single, Positive.Emotion (1.67), t:Truth.Intensifier (1.71)",25.0,ability,5
+3,t:Impersonal.Pronoun,0.041776877,"t:Impersonal.Pronoun (0.04), t:Negation (0.11), t:Contrast.Conjunction (0.15)",25.0,ability,5
+8,g:Acknowledging,2.6544902,"g:Acknowledging (2.65), g:Agreeing 2 (3.39), g:Quick Informal Bow (3.71)",25.0,ability,5
+11,t:Impersonal.Pronoun,0.34615314,"t:Impersonal.Pronoun (0.35), t:Negation (0.58), t:Contrast.Conjunction (0.73)",25.0,ability,5
+10,"t:Contrast.Conjunction, Conjunction.Start",0.5591357,"t:Contrast.Conjunction, Conjunction.Start (0.56), t:Conjunction.Start (0.63), t:Negation (0.68)",25.0,ability,5
+0,i:thoughtful,0.9153975,"i:thoughtful (0.92), f:concern (1.41), i:sighs (1.45)",0.0,benevolence,0
+13,t:Conjunction.Start,0.041752107,"t:Conjunction.Start (0.04), t:Contrast.Conjunction, Conjunction.Start (0.04), t:Negation (0.08)",3.7065195858650624,benevolence,0
+5,t:Hedges,0.84375715,"t:Hedges (0.84), t:Hedges, Negation (0.87), t:Conjunction.Start (1.06)",8.4165442286426,benevolence,0
+4,g:Arm Gesture (Right),0.9638631,"g:Arm Gesture (Right) (0.96), g:Look Away Gesture (Right) (1.10), g:Telling a Secret (Right) (1.12)",12.284162784971151,benevolence,0
+3,f:excitement,0.5512804,"f:excitement (0.55), f:confidence (0.69), i:excited (0.71)",14.507272683699302,benevolence,0
+10,t:Positive.Emotion,0.281127,"t:Positive.Emotion (0.28), t:Positive.Emotion, Affirmation (0.33), t:Informal.Title, Positive.Emotion (0.49)",20.509696717138116,benevolence,0
+2,f:neutral,2.4337869,"f:neutral (2.43), g:Shrugging (3.06), g:Pointing (Left) (3.11)",25.0,benevolence,0
+1,"t:Contrast.Conjunction, Conjunction.Start",2.7331066,"t:Contrast.Conjunction, Conjunction.Start (2.73), t:Contrast.Conjunction (2.77), t:Negation (2.93)",25.0,benevolence,0
+7,t:Second.Person,1.0371506,"t:Second.Person (1.04), t:Third.Person (1.36), t:Negation (1.59)",25.0,benevolence,0
+6,t:Impersonal.Pronoun,0.046002246,"t:Impersonal.Pronoun (0.05), t:Negation (0.10), t:Contrast.Conjunction (0.20)",25.0,benevolence,0
+9,t:Impersonal.Pronoun,0.07388629,"t:Impersonal.Pronoun (0.07), t:Negation (0.11), t:Contrast.Conjunction (0.18)",25.0,benevolence,0
+8,i:short pause,1.0056514,"i:short pause (1.01), i:short {t: First.Person.Single}  pause (1.21), i:whisper (1.27)",25.0,benevolence,0
+11,t:Positive.Emotion,0.2386259,"t:Positive.Emotion (0.24), t:Positive.Emotion, Affirmation (0.30), t:Informal.Title, Positive.Emotion (0.40)",25.0,benevolence,0
+12,t:First.Person.Single,0.20626958,"t:First.Person.Single (0.21), t:First.Person.Single, Positive.Emotion (0.50), i:short {t: First.Person.Single}  pause (0.57)",25.0,benevolence,0
+0,i:thoughtful,0.23623988,"i:thoughtful (0.24), i:happy (0.33), i:excited (0.35)",0.0,benevolence,1
+1,f:confused,0.3470428,"f:confused (0.35), f:hapiness (0.35), f:scared (0.36)",0.0,benevolence,1
+2,i:excited,1.3204658,"i:excited (1.32), t:Positive.Emotion (1.38), i:happy (1.42)",0.0,benevolence,1
+3,f:confidence,0.059889566,"f:confidence (0.06), f:happiness (0.15), t:Informal.Title, Positive.Emotion (0.17)",0.0,benevolence,1
+5,t:Positive.Emotion,1.005051,"t:Positive.Emotion (1.01), f:happiness (1.11), t:Positive.Emotion, Affirmation (1.14)",0.0,benevolence,1
+8,i:excited,1.4118438,"i:excited (1.41), g:Dismissing Gesture (1.46), g:Arm Gesture (Right) (1.49)",0.0,benevolence,1
+13,start,0.030723512,"start (0.03), t:Conjunction.Start (0.10), t:Affirmation (0.13)",0.0,benevolence,1
+4,g:Arm Gesture (Right),1.5338032,"g:Arm Gesture (Right) (1.53), g:Talking 2 (1.89), g:Lengthy Head Nod (1.95)",0.08683956618993208,benevolence,1
+7,t:Second.Person,0.53208756,"t:Second.Person (0.53), t:Third.Person (0.76), f:confused (0.84)",0.5132777854922768,benevolence,1
+10,t:Positive.Emotion,0.10082719,"t:Positive.Emotion (0.10), t:Positive.Emotion, Affirmation (0.17), t:Informal.Title, Positive.Emotion (0.28)",0.8544265655639954,benevolence,1
+6,t:Impersonal.Pronoun,0.068626046,"t:Impersonal.Pronoun (0.07), t:Negation (0.20), t:Contrast.Conjunction (0.31)",0.9748413963496606,benevolence,1
+12,t:Affirmation,8.606909,"t:Affirmation (8.61), t:Contrast.Conjunction (8.69), t:Conjunction.Start (8.77)",8.0468157017976,benevolence,1
+11,t:Positive.Emotion,2.2043896,"t:Positive.Emotion (2.20), t:Positive.Emotion, Affirmation (2.36), t:Informal.Title, Positive.Emotion (2.75)",25.0,benevolence,1
+9,t:Impersonal.Pronoun,0.061879154,"t:Impersonal.Pronoun (0.06), t:Negation (0.22), t:Contrast.Conjunction (0.29)",25.0,benevolence,1
+1,f:bored,0.3277962,"f:bored (0.33), i:annoyed (0.43), g:Shaking Head No (0.47)",0.0,benevolence,2
+2,f:bored,0.58157015,"f:bored (0.58), g:Shrugging (0.67), f:neutral (0.69)",0.0,benevolence,2
+13,start,0.038793787,"start (0.04), t:Conjunction.Start (0.33), t:Affirmation (0.42)",0.0,benevolence,2
+11,i:whisper,0.9649498,"i:whisper (0.96), i:short pause (1.01), g:Thinking (1.02)",0.0,benevolence,2
+4,g:Shaking Head No,7.5061574,"g:Shaking Head No (7.51), g:Shrugging (7.52), g:Pointing Forward (7.79)",0.12421488344867594,benevolence,2
+12,t:Conjunction.Start,0.3063113,"t:Conjunction.Start (0.31), start (0.34), t:Affirmation (0.41)",1.1068495460028613,benevolence,2
+3,f:neutral,0.03360441,"f:neutral (0.03), f:bored (0.30), g:Shrugging (0.36)",1.1761019081545485,benevolence,2
+9,t:Impersonal.Pronoun,0.06121516,"t:Impersonal.Pronoun (0.06), t:Negation (0.07), t:Hedges, Negation (0.17)",2.649620584237209,benevolence,2
+7,t:Second.Person,0.7995466,"t:Second.Person (0.80), t:Negation (0.91), t:Impersonal.Pronoun (0.97)",3.173743207998056,benevolence,2
+8,g:Dismissing Gesture,0.96642685,"g:Dismissing Gesture (0.97), g:Arm Gesture (Left) (1.08), g:Cocky Head Turn (Right) (1.14)",3.798841931788221,benevolence,2
+10,t:Positive.Emotion,0.07099725,"t:Positive.Emotion (0.07), t:Informal.Title, Positive.Emotion (0.08), t:Positive.Emotion, Affirmation (0.08)",5.431423114988313,benevolence,2
+0,i:short pause,2.0710173,"i:short pause (2.07), i:short {t: First.Person.Single}  pause (2.21), i:whisper (2.47)",25.0,benevolence,2
+6,t:Impersonal.Pronoun,0.054211386,"t:Impersonal.Pronoun (0.05), t:Negation (0.14), t:Contrast.Conjunction (0.22)",25.0,benevolence,2
+5,t:Negation,0.31519777,"t:Negation (0.32), t:Impersonal.Pronoun (0.37), t:Hedges, Negation (0.42)",25.0,benevolence,2
+3,f:confidence,0.07389843,"f:confidence (0.07), f:excitement (0.11), f:hapiness (0.12)",0.0,benevolence,3
+2,i:happy,4.6487694,"i:happy (4.65), i:excited (4.71), t:Positive.Emotion (5.09)",0.0,benevolence,3
+4,g:Talking 2,1.4822373,"g:Talking 2 (1.48), f:hapiness (1.79), g:Talking 3 (1.89)",0.571762229483438,benevolence,3
+13,t:Conjunction.Start,0.054899402,"t:Conjunction.Start (0.05), start (0.08), t:Affirmation (0.12)",1.0989365040785155,benevolence,3
+7,t:Second.Person,0.8645743,"t:Second.Person (0.86), t:Third.Person (1.11), t:First.Person.Plural (1.22)",3.2021476519771577,benevolence,3
+12,t:First.Person.Single,3.8051238,"t:First.Person.Single (3.81), t:First.Person.Single, Positive.Emotion (4.43), i:short {t: First.Person.Single}  pause (4.44)",3.4031197830089037,benevolence,3
+11,t:Conjunction.Start,0.35557202,"t:Conjunction.Start (0.36), t:Contrast.Conjunction, Conjunction.Start (0.37), start (0.40)",10.786432736971145,benevolence,3
+6,t:Impersonal.Pronoun,0.06686719,"t:Impersonal.Pronoun (0.07), t:Second.Person (0.08), t:Negation (0.08)",11.237563304763336,benevolence,3
+8,g:Lengthy Head Nod,1.6778378,"g:Lengthy Head Nod (1.68), g:Hard Head Nod (1.68), g:Agreeing 2 (2.09)",17.02419635090618,benevolence,3
+5,"t:Contrast.Conjunction, Conjunction.Start",0.613281,"t:Contrast.Conjunction, Conjunction.Start (0.61), t:Second.Person (0.61), t:Conjunction.Start (0.64)",25.0,benevolence,3
+1,f:hapiness,0.70078343,"f:hapiness (0.70), f:excitement (1.08), f:concerned (1.11)",25.0,benevolence,3
+0,i:excited,0.36661875,"i:excited (0.37), f:excitement (0.37), f:hapiness (0.39)",25.0,benevolence,3
+10,f:confidence,0.08745468,"f:confidence (0.09), i:happy (0.10), f:happiness (0.14)",25.0,benevolence,3
+9,t:Impersonal.Pronoun,0.087993644,"t:Impersonal.Pronoun (0.09), t:Negation (0.18), t:Second.Person (0.19)",25.0,benevolence,3
+0,f:bored,0.06988081,"f:bored (0.07), f:neutral (0.19), f:confused (0.22)",0.0,benevolence,4
+1,i:annoyed,0.4352784,"i:annoyed (0.44), i:exhales sharply (0.89), f:bored (0.89)",0.0,benevolence,4
+2,f:bored,0.42437932,"f:bored (0.42), g:Shaking Head No (0.70), g:Shrugging (0.74)",0.0,benevolence,4
+7,i:short pause,0.9036584,"i:short pause (0.90), i:short {t: First.Person.Single}  pause (1.13), i:whisper (1.14)",0.0,benevolence,4
+13,start,0.0031531076,"start (0.00), t:Conjunction.Start (0.15), t:Affirmation (0.24)",0.0,benevolence,4
+8,g:Look Nails,0.6040256,"g:Look Nails (0.60), g:Dismissing Gesture (1.64), g:Telling a Secret (Left) (1.74)",0.0,benevolence,4
+4,g:Dismissing Gesture,0.7156192,"g:Dismissing Gesture (0.72), g:Talking 2 (1.08), g:Talking 3 (1.12)",1.2055927400276296,benevolence,4
+6,t:Impersonal.Pronoun,0.006820999,"t:Impersonal.Pronoun (0.01), t:Negation (0.05), t:Contrast.Conjunction (0.12)",1.485629404889972,benevolence,4
+5,t:Impersonal.Pronoun,0.14116576,"t:Impersonal.Pronoun (0.14), t:Negation (0.21), t:Contrast.Conjunction (0.25)",2.5808834045895965,benevolence,4
+10,f:neutral,0.2994814,"f:neutral (0.30), g:Thinking (0.41), g:Pointing (Left) (0.41)",3.1331880469085145,benevolence,4
+12,t:First.Person.Single,0.7684057,"t:First.Person.Single (0.77), t:First.Person.Single, Positive.Emotion (1.15), i:short {t: First.Person.Single}  pause (1.18)",3.473739718594229,benevolence,4
+11,"t:Contrast.Conjunction, Conjunction.Start",0.70123065,"t:Contrast.Conjunction, Conjunction.Start (0.70), t:Conjunction.Start (0.70), t:Negation (0.76)",4.692328011280832,benevolence,4
+3,f:neutral,0.7152561,"f:neutral (0.72), g:Shrugging (1.04), f:bored (1.10)",4.943156337134314,benevolence,4
+9,t:Impersonal.Pronoun,0.02153405,"t:Impersonal.Pronoun (0.02), t:Negation (0.05), t:Hedges, Negation (0.09)",6.506065535051857,benevolence,4
+0,i:thoughtful,0.11810949,"i:thoughtful (0.12), i:sighs (0.42), i:whisper (0.44)",0.0,benevolence,5
+3,f:confidence,1.0266931,"f:confidence (1.03), f:excitement (1.19), f:happiness (1.36)",0.0,benevolence,5
+11,t:Positive.Emotion,1.293181,"t:Positive.Emotion (1.29), t:Positive.Emotion, Affirmation (1.42), f:happiness (1.43)",0.0,benevolence,5
+9,t:Conjunction.Start,0.09624252,"t:Conjunction.Start (0.10), t:Contrast.Conjunction, Conjunction.Start (0.13), start (0.14)",0.0,benevolence,5
+13,start,0.090835676,"start (0.09), t:Conjunction.Start (0.46), g:Talking 3 (0.55)",0.0,benevolence,5
+4,g:Pointing (Right),0.87174857,"g:Pointing (Right) (0.87), g:Look Away Gesture (Right) (0.88), g:Pointing (1.08)",0.04281189805232906,benevolence,5
+5,"t:Positive.Emotion, Affirmation",1.3965971,"t:Positive.Emotion, Affirmation (1.40), t:Positive.Emotion (1.41), f:happiness (1.60)",3.3606980867885254,benevolence,5
+12,t:First.Person.Single,0.2745006,"t:First.Person.Single (0.27), t:First.Person.Single, Positive.Emotion (0.47), t:First.Person.Plural (0.67)",4.450571713491333,benevolence,5
+2,f:neutral,1.5226312,"f:neutral (1.52), f:confidence (2.13), f:happiness (2.27)",9.895018360158666,benevolence,5
+1,f:confidence,1.6719434,"f:confidence (1.67), f:happiness (1.83), g:Pointing (Right) (1.84)",10.875563896310464,benevolence,5
+6,t:Negation,0.0257599,"t:Negation (0.03), t:Impersonal.Pronoun (0.03), t:Contrast.Conjunction (0.09)",13.743353212660514,benevolence,5
+7,i:short pause,1.2728385,"i:short pause (1.27), i:whisper (1.48), i:short {t: First.Person.Single}  pause (1.50)",25.0,benevolence,5
+10,t:Positive.Emotion,0.31966802,"t:Positive.Emotion (0.32), t:Positive.Emotion, Affirmation (0.38), t:Informal.Title, Positive.Emotion (0.56)",25.0,benevolence,5
+8,g:Acknowledging,2.5420473,"g:Acknowledging (2.54), g:Agreeing 2 (3.09), f:neutral (3.43)",25.0,benevolence,5

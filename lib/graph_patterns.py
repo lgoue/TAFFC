@@ -162,13 +162,14 @@ def ordered_key(graph, i, k):
     return a.label, b.label
 
 
-def relation_support(graphs, levels, barycenters, alpha, structure="temporal_exp"):
+def relation_support(graphs, levels, barycenters, alpha, structure="temporal_exp", sentence_ids=None):
     """For each sentence and each pair of its cues, the mismatch of the pair with the barycenter of its own
     level and the mean mismatch with the barycenters of the other levels (``pair_mismatch``, under the FGW
     plans). support = other - own: > 0 when the temporal relation of the pair is closer to the prototype of
     the sentence's level than to the others.
 
     barycenters : {level: [barycenter Graph, ...]} (several repeats are averaged)
+    sentence_ids : optional id of each sentence (default: its index in ``graphs``)
     Returns one row per (sentence, pair)."""
     from ot_distances import Fused_Gromov_Wasserstein_distance
     fgw = Fused_Gromov_Wasserstein_distance(alpha=alpha, features_metric="sqeuclidean", method=structure)
@@ -188,7 +189,8 @@ def relation_support(graphs, levels, barycenters, alpha, structure="temporal_exp
         for i in range(n):
             for k in range(i + 1, n):
                 first, second = ordered_key(graph, i, k)
-                rows.append({"sentence": s, "level": level, "first": first, "second": second,
+                rows.append({"sentence": s if sentence_ids is None else sentence_ids[s], "level": level,
+                             "first": first, "second": second,
                              "own": own[i, k], "other": other[i, k], "support": other[i, k] - own[i, k]})
     return pd.DataFrame(rows)
 
@@ -516,5 +518,47 @@ def atoms_latex(atom_nodes, weights, accuracy, level_order, max_distance=0.5, ma
                      for j, m in enumerate(means)]
             first = dimension.capitalize() if i == 0 else ""
             lines.append(f"{first} & {atom} & {pattern or '--'} & " + " & ".join(cells) + f" & {fmt_q(w.loc[atom, 'q'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    return "\n".join(lines)
+
+
+def atoms_compare_latex(atom_nodes, weights_a, weights_b, level_order, name_a="Instructed", name_b="Perceived",
+                        max_distance=0.5, max_nodes=4, caption="", label="tab:atoms_compare"):
+    """LaTeX table: the same atoms (named from ``atom_nodes``) with their mean weight per level in two label
+    sets (e.g. instructed levels of the generated corpus and perceived levels of the rated transcripts), each
+    with its q; the largest weight in bold when q < .05.
+    weights_a, weights_b : {dimension: atom_weights DataFrame}."""
+    def fmt(x):
+        return f"{x:.2f}".replace("0.", ".", 1)
+
+    def fmt_q(q):
+        return "--" if pd.isna(q) else ("$<$.001" if q < .001 else f"{q:.3f}".replace("0.", ".", 1))
+
+    def cells(w, atom):
+        means = [w.loc[atom, f"mean_{l}"] for l in level_order]
+        best = int(np.argmax(means))
+        out = [rf"\textbf{{{fmt(m)}}}" if j == best and w.loc[atom, "q"] < .05 else fmt(m) for j, m in enumerate(means)]
+        return out + [fmt_q(w.loc[atom, "q"])]
+
+    heads = ["Med" if l == "Medium" else l for l in level_order]
+    n = len(level_order) + 1
+    lines = [r"\begin{table*}[t]", r"\centering", r"\small", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
+             r"\begin{tabular}{l c p{6.5cm} " + "c" * n + " " + "c" * n + "}", r"\toprule",
+             rf" & & & \multicolumn{{{n}}}{{c}}{{{name_a}}} & \multicolumn{{{n}}}{{c}}{{{name_b}}} \\",
+             rf"\cmidrule(lr){{4-{3 + n}}} \cmidrule(lr){{{4 + n}-{3 + 2 * n}}}",
+             "Dim. & Atom & Pattern (cue @ word) & " + " & ".join(heads + ["$q$"] + heads + ["$q$"]) + r" \\",
+             r"\midrule"]
+    for k, dimension in enumerate(weights_a):
+        if k:
+            lines.append(r"\midrule")
+        nodes = atom_nodes[atom_nodes["dimension"] == dimension]
+        wa, wb = weights_a[dimension].set_index("atom"), weights_b[dimension].set_index("atom")
+        for i, atom in enumerate(wa.index):
+            part = nodes[(nodes["atom"] == atom) & (nodes["distance"] <= max_distance)
+                         & (nodes["main_label"] != START) & (nodes["position"] < MAX_READ_GAP)]
+            part = part.sort_values("position").drop_duplicates("main_label").head(max_nodes)
+            pattern = ", ".join(rf"\texttt{{{_latex_label(l)}}} @{p:.0f}" for l, p in zip(part["main_label"], part["position"]))
+            first = dimension.capitalize() if i == 0 else ""
+            lines.append(f"{first} & {atom} & {pattern or '--'} & " + " & ".join(cells(wa, atom) + cells(wb, atom)) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines)
