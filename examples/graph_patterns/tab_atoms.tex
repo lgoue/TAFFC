@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{FGW dictionary atoms (6 atoms per dimension, learned on the generated sentences of all levels). Pattern: the cues nearest to the atom nodes, at their position (words from the start of the sentence; start node and nodes far from the start left out). Low/Med/High: mean weight of the atom in the sentences of each instructed level (held-out sentences; the weights of a sentence sum to 1); $q$: Kruskal-Wallis test, Benjamini-Hochberg correction. Accuracy of a logistic regression predicting the level from the weights (5-fold, chance = .33): ability: .76 (.70 with the onsets shuffled); benevolence: .67 (.67 with the onsets shuffled).}
+\label{tab:atoms}
+\begin{tabular}{l c p{9.5cm} ccc c}
+\toprule
+Dim. & Atom & Pattern (cue @ word) & Low & Med & High & $q$ \\
+\midrule
+Ability & 0 & \texttt{t:First.Person.Single} @1, \texttt{t:Impersonal.Pronoun} @5 & \textbf{.15} & .12 & .13 & $<$.001 \\
+ & 1 & \texttt{i:exhales sharply} @0, \texttt{g:Arm Gesture (Left)} @0, \texttt{t:Positive.Emotion} @0, \texttt{t:Impersonal.Pronoun} @0, \texttt{i:happy} @1 & .16 & .18 & \textbf{.20} & $<$.001 \\
+ & 2 & \texttt{f:confidence} @0, \texttt{t:Impersonal.Pronoun} @1, \texttt{g:Lengthy Head Nod} @1, \texttt{t:Positive.Emotion} @4 & .10 & .13 & \textbf{.17} & $<$.001 \\
+ & 3 & \texttt{f:confidence} @0, \texttt{t:Conjunction.Start} @0, \texttt{t:First.Person.Single} @3, \texttt{t:Contrast.Conjunction} @5 & .18 & \textbf{.20} & .18 & $<$.001 \\
+ & 4 & \texttt{t:Filler.Pause} @0, \texttt{g:Shrugging} @0, \texttt{t:First.Person.Single} @0, \texttt{f:neutral} @3, \texttt{i:short pause} @3 & \textbf{.29} & .18 & .16 & $<$.001 \\
+ & 5 & \texttt{i:thoughtful} @1, \texttt{t:Positive.Emotion} @5 & .12 & \textbf{.19} & .16 & $<$.001 \\
+\midrule
+Benevolence & 0 & \texttt{t:Conjunction.Start} @4, \texttt{t:Positive.Emotion} @21 & .12 & \textbf{.17} & .15 & $<$.001 \\
+ & 1 & \texttt{i:thoughtful} @0, \texttt{f:annoyed} @0, \texttt{f:confidence} @0, \texttt{t:Positive.Emotion} @1, \texttt{t:Impersonal.Pronoun} @1 & .16 & .15 & \textbf{.16} & .016 \\
+ & 2 & \texttt{f:bored} @0, \texttt{t:Conjunction.Start} @1, \texttt{f:neutral} @1, \texttt{t:Impersonal.Pronoun} @3, \texttt{t:Positive.Emotion} @5 & \textbf{.19} & .16 & .15 & $<$.001 \\
+ & 3 & \texttt{f:confidence} @0, \texttt{t:Conjunction.Start} @1, \texttt{t:Impersonal.Pronoun} @11 & .07 & .15 & \textbf{.19} & $<$.001 \\
+ & 4 & \texttt{f:bored} @0, \texttt{i:annoyed} @0, \texttt{t:Impersonal.Pronoun} @1, \texttt{f:neutral} @3 & \textbf{.27} & .17 & .16 & $<$.001 \\
+ & 5 & \texttt{i:thoughtful} @0, \texttt{t:Conjunction.Start} @0, \texttt{t:First.Person.Single} @4, \texttt{t:Negation} @14 & .18 & .20 & .19 & .071 \\
+\bottomrule
+\end{tabular}
+\end{table*}

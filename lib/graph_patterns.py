@@ -453,3 +453,68 @@ def weights_by_level(weights, levels, level_order):
     out = pd.DataFrame(rows)
     out["q"] = benjamini_hochberg(out["p"].to_numpy())
     return out
+
+
+#%% LaTeX
+
+def _latex_label(label):
+    """A cue label for LaTeX: inner {t: ...} tags removed, special characters escaped."""
+    import re
+    label = re.sub(r"\{[^}]*\}", "", label)
+    label = re.sub(r"\s+", " ", label).strip()
+    for a, b in [("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"),
+                 ("$", r"\$"), ("{", r"\{"), ("}", r"\}")]:
+        label = label.replace(a, b)
+    return label
+
+
+def atoms_latex(atom_nodes, weights, accuracy, level_order, max_distance=0.5, max_nodes=5,
+                caption=None, label="tab:atoms"):
+    """LaTeX table of the dictionary atoms: for each dimension and atom, its named nodes (cue within
+    ``max_distance``, start node and far nodes left out, sorted by position, at most ``max_nodes``) with their
+    position in words, the mean weight per level (the largest in bold when q < .05) and q.
+
+    atom_nodes : atom_nodes.csv; weights : {dimension: atom_weights_<dimension>.csv};
+    accuracy : dictionary_accuracy.csv (for the caption)."""
+    def fmt(x):
+        return f"{x:.2f}".replace("0.", ".", 1) if x < 1 else f"{x:.2f}"
+
+    def fmt_q(q):
+        if pd.isna(q):
+            return "--"
+        return "$<$.001" if q < .001 else f"{q:.3f}".replace("0.", ".", 1)
+
+    lines = [r"\begin{table*}[t]", r"\centering", r"\small"]
+    if caption is None:
+        acc = accuracy.set_index(["dimension", "graphs"])["accuracy"]
+        parts = [f"{d}: {fmt(acc[d, 'original'])}" + (f" ({fmt(acc[d, 'time-shuffled'])} with the onsets shuffled)"
+                                                       if (d, "time-shuffled") in acc.index else "")
+                 for d in weights]
+        caption = ("FGW dictionary atoms (6 atoms per dimension, learned on the generated sentences of all levels). "
+                   "Pattern: the cues nearest to the atom nodes, at their position (words from the start of the "
+                   "sentence; start node and nodes far from the start left out). Low/Med/High: mean weight of the "
+                   "atom in the sentences of each instructed level (held-out sentences; the weights of a sentence "
+                   "sum to 1); $q$: Kruskal-Wallis test, Benjamini-Hochberg correction. Accuracy of a logistic "
+                   "regression predicting the level from the weights (5-fold, chance = .33): " + "; ".join(parts) + ".")
+    lines += [rf"\caption{{{caption}}}", rf"\label{{{label}}}",
+              r"\begin{tabular}{l c p{9.5cm} ccc c}", r"\toprule",
+              r"Dim. & Atom & Pattern (cue @ word) & " + " & ".join("Med" if l == "Medium" else l for l in level_order)
+              + r" & $q$ \\", r"\midrule"]
+    for k, (dimension, w) in enumerate(weights.items()):
+        if k:
+            lines.append(r"\midrule")
+        nodes = atom_nodes[atom_nodes["dimension"] == dimension]
+        w = w.set_index("atom")
+        for i, atom in enumerate(w.index):
+            part = nodes[(nodes["atom"] == atom) & (nodes["distance"] <= max_distance)
+                         & (nodes["main_label"] != START) & (nodes["position"] < MAX_READ_GAP)]
+            part = part.sort_values("position").drop_duplicates("main_label").head(max_nodes)
+            pattern = ", ".join(rf"\texttt{{{_latex_label(l)}}} @{p:.0f}" for l, p in zip(part["main_label"], part["position"]))
+            means = [w.loc[atom, f"mean_{l}"] for l in level_order]
+            best = int(np.argmax(means))
+            cells = [rf"\textbf{{{fmt(m)}}}" if j == best and w.loc[atom, "q"] < .05 else fmt(m)
+                     for j, m in enumerate(means)]
+            first = dimension.capitalize() if i == 0 else ""
+            lines.append(f"{first} & {atom} & {pattern or '--'} & " + " & ".join(cells) + f" & {fmt_q(w.loc[atom, 'q'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    return "\n".join(lines)
