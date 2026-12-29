@@ -114,11 +114,8 @@ OTHER_BRACES_PATTERN = re.compile(r"\{[^}]*\}")
 # A word, keeping contractions together ("that's" is one word).
 WORD_PATTERN = re.compile(r"\w+(?:['’]\w+)*")
 
-MODALITY_NAMES = {"f": "facial", "g": "gesture", "i": "prosody", "t": "linguistic", "w": "word"}
-MODALITY_COLORS = {"f": "tab:blue", "g": "tab:green", "i": "tab:orange", "t": "tab:purple", "w": "tab:gray",
-                   "start": "black"}
-# Linguistic marker tags, removed in the word graphs (the words carry the linguistic content).
-T_TAG_PATTERN = re.compile(r"\s*\{t:[^}]*\}")
+MODALITY_NAMES = {"f": "facial", "g": "gesture", "i": "prosody", "t": "linguistic"}
+MODALITY_COLORS = {"f": "tab:blue", "g": "tab:green", "i": "tab:orange", "t": "tab:purple", "start": "black"}
 
 
 #%% Parsing
@@ -274,20 +271,6 @@ def parse_cues(text, gesture_table):
     return cues, n_words
 
 
-def parse_word_cues(text, gesture_table):
-    """Cues of a word graph (FGWfull): the facial, gesture and prosody cues of ``parse_cues`` without the
-    linguistic markers {t: ...}, plus one cue per word (modality "w", onset = its index, duration 1,
-    description = the word in lower case, so that its feature is the embedding of the word).
-    Returns (cues in order of onset, n_words)."""
-    text = T_TAG_PATTERN.sub("", text)
-    cues, n_words = parse_cues(text, gesture_table)
-    words = WORD_PATTERN.findall(remove_tags(text))
-    if len(words) != n_words:
-        raise ValueError(f"{len(words)} words found, {n_words} counted by parse_cues")
-    cues += [Cue("w", w.lower(), k, 1, w.lower()) for k, w in enumerate(words)]
-    return sorted(cues, key=lambda c: (c.onset, c.modality == "w")), n_words
-
-
 def temporal_gap(cue1, cue2):
     """Number of words separating two cues, 0 if they overlap."""
     return max(0, max(cue1.onset, cue2.onset) - min(cue1.end, cue2.end))
@@ -315,10 +298,9 @@ class Graph():
         The structure matrix, computed by ``distance_matrix``.
     """
 
-    def __init__(self, nx_graph=None, gesture_file=DEFAULT_GESTURE_FILE, words=False):
+    def __init__(self, nx_graph=None, gesture_file=DEFAULT_GESTURE_FILE):
         self.nx_graph = nx.Graph(nx_graph) if nx_graph is not None else nx.Graph()
         self.gesture_file = gesture_file
-        self.words = words  # word graph (FGWfull): one node per word, no {t: ...} node
         self.name = None
         self.sentence = None
         self.cues = []
@@ -331,10 +313,10 @@ class Graph():
         self.prescaled_features = True
 
     @classmethod
-    def from_sentence(cls, sentence, emb, words=False, **metadata):
+    def from_sentence(cls, sentence, emb, **metadata):
         """Builds the graph of a sentence. ``emb`` must have an ``encode`` method
-        (e.g. a SentenceTransformer). ``words=True``: word graph (``parse_word_cues``)."""
-        graph = cls(words=words)
+        (e.g. a SentenceTransformer)."""
+        graph = cls()
         graph.add_sentence(sentence, emb, **metadata)
         return graph
 
@@ -356,8 +338,7 @@ class Graph():
 
         self.sentence = sentence
         self.metadata = metadata
-        parse = parse_word_cues if getattr(self, "words", False) else parse_cues
-        self.cues, self.n_words = parse(sentence, load_gesture_table(self.gesture_file))
+        self.cues, self.n_words = parse_cues(sentence, load_gesture_table(self.gesture_file))
 
         nodes = self.node_cues()
         norm = math.sqrt(feature_scale(emb))
