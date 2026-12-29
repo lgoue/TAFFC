@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Use of the timing of the cues (generated corpus, instructed levels, 20 samples of 10 sentences per level; leave-one-out accuracy). Shuffled: the cue tags of each sentence permuted among their places (same words, cues and places). Drop: original $-$ shuffled, mean over the samples [95\% bootstrap interval]; in bold when the interval excludes 0. Last rows: drop of FGWexp minus drop of the other method.}
+\label{tab:time_shuffle}
+\begin{tabular}{l ccc ccc }
+\toprule
+ & \multicolumn{3}{c}{Ability} & \multicolumn{3}{c}{Benevolence} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Method & Orig. & Shuf. & Drop & Orig. & Shuf. & Drop \\
+\midrule
+FGWexp & .68 & .61 & \textbf{+.07 [+.03, +.12]} & .62 & .56 & \textbf{+.06 [+.01, +.10]} \\
+FGW0 & .71 & .71 & +.00 [+.00, +.00] & .63 & .63 & +.00 [+.00, +.00] \\
+Emb & .60 & .58 & +.02 [-.01, +.04] & .55 & .52 & +.02 [-.01, +.05] \\
+RF & .69 & .69 & +.00 [+.00, +.00] & .66 & .66 & +.00 [+.00, +.00] \\
+\midrule
+FGWexp $-$ Emb & & & \textbf{+.05 [+.01, +.10]} & & & +.04 [-.00, +.08] \\
+FGWexp $-$ RF & & & \textbf{+.07 [+.03, +.12]} & & & \textbf{+.06 [+.01, +.10]} \\
+\bottomrule
+\end{tabular}
+\end{table}
