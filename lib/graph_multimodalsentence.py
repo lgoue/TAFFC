@@ -79,6 +79,11 @@ WORDS_PER_SECOND = 2.7
 # FGWexp in tune_alpha drops (.693 -> .672 at alpha = 0.3). PROSODY_PERSISTENCE = False: every prosody tag
 # lasts one word (former rule).
 PROSODY_PERSISTENCE = False
+# With PROSODY_PERSISTENCE: decay of an intonation along its span (see temporal_gap). The k-th word after its
+# first one weighs 1 - exp(-k / INTONATION_DECAY_LENGTH) in the gaps measured from it: close to its start the
+# intonation is fully present (weight ~0, the cues there overlap it), far from its start a word counts as an
+# ordinary word (weight ~1). INTONATION_DECAY_LENGTH = 0: one-word rule; inf: full overlap over the whole span.
+INTONATION_DECAY_LENGTH = float("inf")
 PUNCTUAL_PROSODY_PATTERN = re.compile(
     r"pause|exhale|inhale|breath|sigh|chuckle|laugh|scoff|throat|cough|gasp|shrug|nod|shake|look|point|mumble"
     r"|^[fgt]\s*:")
@@ -141,6 +146,7 @@ class Cue:
     onset: int
     duration: int
     description: str
+    decaying: bool = False  # an intonation whose influence decays along its duration (INTONATION_DECAY)
 
     @property
     def end(self):
@@ -277,6 +283,8 @@ def parse_cues(text, gesture_table):
     # activated, or until the end of the sentence; an intonation likewise.
     facial = [cue for cue in cues if cue.modality == "f"]
     intonations = [cue for cue in cues if cue.modality == "i" and cue.duration is None]
+    for cue in intonations:
+        cue.decaying = True
     for group in (facial, intonations):
         for current, following in zip(group, group[1:] + [None]):
             stop = following.onset if following is not None else n_words
@@ -292,8 +300,24 @@ def is_punctual_prosody(value):
 
 
 def temporal_gap(cue1, cue2):
-    """Number of words separating two cues, 0 if they overlap."""
-    return max(0, max(cue1.onset, cue2.onset) - min(cue1.end, cue2.end))
+    """Number of words separating two cues, 0 if they overlap. When the cue that starts first is a decaying
+    intonation (PROSODY_PERSISTENCE), the k-th word of its span after its first one counts
+    1 - exp(-k / INTONATION_DECAY_LENGTH) (``_decayed_words``), the words after its end count 1."""
+    first, second = (cue1, cue2) if (cue1.onset, cue1.end) <= (cue2.onset, cue2.end) else (cue2, cue1)
+    if not first.decaying or second.onset <= first.onset:
+        return max(0, max(cue1.onset, cue2.onset) - min(cue1.end, cue2.end))
+    inside = max(0, min(second.onset, first.end) - first.onset - 1)
+    return _decayed_words(inside, INTONATION_DECAY_LENGTH) + max(0, second.onset - first.end)
+
+
+def _decayed_words(d, length):
+    """sum_{k=1..d} (1 - exp(-k / length)): length 0 -> d, length inf -> 0."""
+    if d <= 0 or length == float("inf"):
+        return 0.0
+    if length <= 0:
+        return float(d)
+    q = math.exp(-1 / length)
+    return d - q * (1 - q ** d) / (1 - q)
 
 
 #%% Graph
