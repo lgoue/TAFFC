@@ -73,6 +73,16 @@ FEATURE_SCALE_FILE = Path(__file__).resolve().parent.parent / "data" / "feature_
 # gesture durations from seconds to words.
 WORDS_PER_SECOND = 2.7
 
+# Prosody [ ... ]: a punctual event (a pause, a sigh, a breath, a laugh...) lasts one word; an intonation
+# (thoughtful, happy, whisper, annoyed...) lasts, like a facial expression, until the next intonation or the
+# end of the sentence (punctual events do not interrupt it). Off by default: with it, the accuracy of
+# FGWexp in tune_alpha drops (.693 -> .672 at alpha = 0.3). PROSODY_PERSISTENCE = False: every prosody tag
+# lasts one word (former rule).
+PROSODY_PERSISTENCE = False
+PUNCTUAL_PROSODY_PATTERN = re.compile(
+    r"pause|exhale|inhale|breath|sigh|chuckle|laugh|scoff|throat|cough|gasp|shrug|nod|shake|look|point|mumble"
+    r"|^[fgt]\s*:")
+
 # Largest gap between two cues of a sentence in the corpus (data_with_text_tag,
 # with WORDS_PER_SECOND = 2.7). The structure matrix is divided by it so that it
 # lies in [0, 1], like the feature cost, which is normalized by its maximum.
@@ -249,8 +259,10 @@ def parse_cues(text, gesture_table):
             onset, duration = position, None
             description = f"Use a facial expression {value}"
         elif modality == "i":
-            # Prosodic tags apply to the word that follows them.
-            onset, duration = position, 1
+            # Prosodic tags apply from the word that follows them: one word for a punctual event,
+            # until the next intonation for an intonation (set below).
+            onset = position
+            duration = None if PROSODY_PERSISTENCE and not is_punctual_prosody(value) else 1
             description = f"Talk with a {value} intonation"
         else:
             # Linguistic markers are written after the word they annotate.
@@ -262,13 +274,21 @@ def parse_cues(text, gesture_table):
     n_words = position + count_words(text[last_end:])
 
     # Persistence rule: a facial expression lasts until the next one is
-    # activated, or until the end of the sentence.
+    # activated, or until the end of the sentence; an intonation likewise.
     facial = [cue for cue in cues if cue.modality == "f"]
-    for current, following in zip(facial, facial[1:] + [None]):
-        stop = following.onset if following is not None else n_words
-        current.duration = max(stop - current.onset, 0)
+    intonations = [cue for cue in cues if cue.modality == "i" and cue.duration is None]
+    for group in (facial, intonations):
+        for current, following in zip(group, group[1:] + [None]):
+            stop = following.onset if following is not None else n_words
+            current.duration = max(stop - current.onset, 0)
 
     return cues, n_words
+
+
+def is_punctual_prosody(value):
+    """True for a punctual prosodic event (pause, sigh, breath, laugh...), False for an intonation."""
+    value = re.sub(r"\s+", " ", OTHER_BRACES_PATTERN.sub(" ", value)).strip().lower()
+    return bool(PUNCTUAL_PROSODY_PATTERN.search(value))
 
 
 def temporal_gap(cue1, cue2):

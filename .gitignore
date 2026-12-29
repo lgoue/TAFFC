@@ -5,3 +5,4 @@ examples/alpha_tuning/
 examples/figures/
 examples/results/
 examples/graph_patterns*/*.npz
+examples/alpha_tuning*/*.npz
